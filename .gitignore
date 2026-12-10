@@ -1,0 +1,36 @@
+# ===== General =====
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.env
+.env.*
+!.env.ejemplo
+
+# ===== Editores =====
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.suo
+*.user
+*.swp
+
+# ===== Frontend (Node / Next.js) =====
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+frontend/playwright/.cache/
+frontend/next-env.d.ts
+*.tsbuildinfo
+.vercel
+
+# ===== Backend (.NET) =====
+backend/**/bin/
+backend/**/obj/
+backend/**/TestResults/
+backend/**/appsettings.*.local.json
+*.nupkg

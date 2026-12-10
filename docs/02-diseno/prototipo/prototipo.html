@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manzana Shop · Prototipo</title>
+<meta name="claude:search" content="Prototipo interactivo de un catálogo de iPhones nuevos y usados para una tienda pequeña. Incluye el catálogo público con tarjetas, el detalle de cada equipo con botón de WhatsApp, modo oscuro y un panel de vendedor para gestionar equipos y personalizar colores. Parecido a una vitrina de tienda en línea.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--hdr:#1A1A1A;--hf:#fff;--bgl:#F9F9F9;--cdl:#fff;--acc:#111111;--accf:#fff;--bg:var(--bgl);--card:var(--cdl);--tx:#111;--sub:#8E8E93;--bd:#E5E5EA;--cb:transparent;--pill:#fff;--s1:0 2px 6px rgba(0,0,0,.04);--s2:0 12px 30px rgba(0,0,0,.06);--sb:0 2px 8px rgba(0,0,0,.08);--ok:#1a7f4b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B0B0C;--acc:#F5F5F7;--accf:#111;--card:#1C1C1E;--tx:#F5F5F7;--sub:#9A9AA1;--bd:#2C2C2E;--cb:#2C2C2E;--pill:#2C2C2E;--s1:0 2px 6px rgba(0,0,0,.4);--s2:0 12px 30px rgba(0,0,0,.45);--sb:0 2px 8px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B0B0C;--acc:#F5F5F7;--accf:#111;--card:#1C1C1E;--tx:#F5F5F7;--sub:#9A9AA1;--bd:#2C2C2E;--cb:#2C2C2E;--pill:#2C2C2E;--s1:0 2px 6px rgba(0,0,0,.4);--s2:0 12px 30px rgba(0,0,0,.45);--sb:0 2px 8px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;font-size:14px;padding-bottom:72px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hdr);z-index:30}
+button,input,select,textarea{font:inherit;color:inherit}
+.demo{background:#000;color:#fff;font-size:12px;display:flex;gap:8px;align-items:center;justify-content:center;padding:6px}
+.demo button{background:#2c2c2e;border:0;border-radius:999px;min-height:32px;padding:0 14px;cursor:pointer;color:#fff}.demo .on{background:#fff;color:#000}
+.h{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--hdr);color:var(--hf);display:flex;align-items:center;gap:8px;padding:0 12px 0 16px;height:64px}
+.logo{width:36px;height:36px;border-radius:10px;background:rgba(127,127,127,.3);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.h h1{font-size:20px;margin:0 0 0 4px;font-weight:700;flex:1}
+.ib{background:none;border:0;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;cursor:pointer;color:inherit}
+.tabs{display:none;gap:4px}.tabs button{background:none;border:0;height:44px;padding:0 14px;border-radius:999px;cursor:pointer;color:inherit;opacity:.75}.tabs .on{opacity:1;background:rgba(127,127,127,.3)}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr);gap:16px}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(4,1fr);gap:20px}.tabs{display:flex}.bn{display:none!important}body{padding-bottom:0}}
+.card{background:var(--card);border:1px solid var(--cb);border-radius:10px;box-shadow:var(--s1),var(--s2);padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;text-align:center;position:relative;width:100%}
+.t{font-size:13px;font-weight:600;margin:0}
+.m{display:flex;gap:10px;font-size:11px;color:var(--sub)}.m span{display:flex;gap:3px;align-items:center}
+.ph{width:84px;height:140px;border-radius:16px;background:var(--c);position:relative;margin:4px 0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+.ph:after{content:"";position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.18)}
+.pp{width:100%;text-align:center;border-radius:999px;background:var(--pill);border:1px solid var(--bd);box-shadow:var(--sb);padding:8px 0;font-weight:700;font-size:13px}
+.tag{position:absolute;top:8px;left:8px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--acc);color:var(--accf)}
+.bn{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:20}
+.bn button{background:none;border:0;min-width:64px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--sub);cursor:pointer}.bn .on{color:var(--acc)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--bd);background:var(--card);cursor:pointer}.chip.on{background:var(--acc);color:var(--accf);border-color:var(--acc)}
+.f{display:grid;gap:12px}.f label{display:grid;gap:4px;font-size:12px;color:var(--sub)}
+.f input,.f select,.f textarea{min-height:44px;padding:0 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}
+.f textarea{padding:10px 12px;min-height:80px}.f input[type=color]{padding:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--acc);color:var(--accf);font-weight:700;cursor:pointer}.btn.wa{background:var(--ok);color:#fff}.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.panel{background:var(--card);border:1px solid var(--cb);border-radius:10px;box-shadow:var(--s1),var(--s2);padding:16px;margin-bottom:16px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.row.sold{opacity:.55;background:rgba(127,127,127,.1);padding:12px}.row .ph{width:36px;height:60px;border-radius:8px;margin:0}.row .ph:after{width:12px;height:12px;left:4px;top:4px;border-radius:4px}
+.row .i{flex:1;min-width:160px}.row small{color:var(--sub);display:block}
+.row select{min-height:44px;border:1px solid var(--bd);border-radius:10px;background:var(--card);padding:0 8px}
+.det{display:grid;gap:16px}@media(min-width:800px){.det{grid-template-columns:1fr 1fr}}
+.big{background:var(--card);border:1px solid var(--cb);border-radius:10px;box-shadow:var(--s1),var(--s2);display:grid;place-items:center;height:320px}.big .ph{width:150px;height:250px;margin:0}
+.th{display:flex;gap:8px;margin-top:12px}.th div{width:56px;height:56px;border-radius:10px;background:var(--bd)}
+.spec{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--bd)}.spec span:first-child{color:var(--sub)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#111;color:#fff;padding:12px 16px;border-radius:12px;z-index:50;max-width:90%;font-size:13px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:40;padding:16px}
+.modal>div{background:var(--card);border-radius:16px;padding:20px;max-width:440px;width:100%;max-height:90%;overflow:auto}
+.drop{border:1.5px dashed var(--bd);border-radius:10px;padding:16px;text-align:center;color:var(--sub);font-size:12px}
+h2{margin:0}.muted{color:var(--sub)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const sv=(p,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const P={search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',home:'<path d="M3 11l9-8 9 8v10H3z"/>',store:'<path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M9 20v-6h6v6"/>',bat:'<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/>',chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',back:'<path d="M15 5l-7 7 7 7"/>'};
+const COL={Rosa:'#F4B9C6',Azul:'#A9C4E0',Negro:'#2B2B2E',Blanco:'#ECECEE',Verde:'#B8D3BE'};
+let D=[
+{id:1,m:'iPhone 15 Pro',cap:'256 GB',col:'Rosa',p:1200,b:80,cond:'Usado',parts:'Batería nueva, pantalla original',d:'Equipo en excelente estado, sin golpes.',st:'d',imei:'356938035643809'},
+{id:2,m:'iPhone 15',cap:'128 GB',col:'Azul',p:950,b:100,cond:'Nuevo',parts:'Ninguna',d:'Nuevo, sellado en caja.',st:'d',imei:'353879234252633'},
+{id:3,m:'iPhone 14 Pro',cap:'256 GB',col:'Negro',p:880,b:88,cond:'Seminuevo',parts:'Pantalla original',d:'Muy cuidado, siempre con funda.',st:'r',imei:'352099001761481'},
+{id:4,m:'iPhone 14',cap:'128 GB',col:'Blanco',p:640,b:86,cond:'Usado',parts:'Batería nueva',d:'Detalles leves en el marco.',st:'d',imei:'358240051111110'},
+{id:5,m:'iPhone 13',cap:'128 GB',col:'Rosa',p:520,b:84,cond:'Usado',parts:'Tapa trasera cambiada',d:'Funciona perfecto.',st:'d',imei:'354123087654321'},
+{id:6,m:'iPhone 13 Pro',cap:'256 GB',col:'Verde',p:700,b:90,cond:'Seminuevo',parts:'Ninguna',d:'Equipo original, sin reparaciones.',st:'d',imei:'351756051523999'},
+{id:7,m:'iPhone 12',cap:'64 GB',col:'Azul',p:380,b:81,cond:'Usado',parts:'Batería nueva',d:'Ideal para uso diario.',st:'d',imei:'359871234500011'},
+{id:8,m:'iPhone 11',cap:'64 GB',col:'Negro',p:290,b:79,cond:'Usado',parts:'Pantalla cambiada',d:'Vendido recientemente.',st:'s',imei:'350432109876543'}];
+D.forEach(x=>{x.cod=x.id===7?'':'MS-00'+x.id});
+const T={name:'Manzana Shop',wa:'+591 70000000'};
+const C={hdr:'#1A1A1A',bg:'#F9F9F9',card:'#FFFFFF',acc:'#111111',custom:false};
+const S={mode:'c',view:'home',sel:null,tab:'eq',q:'',cap:'',cond:'',maxp:'',chip:'Todos',modal:false,toast:''};
+const ST={d:'Disponible',r:'Reservado',s:'Vendido'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fg=h=>{const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16)+.7152*f((n>>8)&255)+.0722*f(n&255)>.4?'#111':'#fff'};
+function colors(){const r=document.documentElement.style;r.setProperty('--hdr',C.hdr);r.setProperty('--hf',fg(C.hdr));r.setProperty('--bgl',C.bg);r.setProperty('--cdl',C.card);if(C.custom){r.setProperty('--acc',C.acc);r.setProperty('--accf',fg(C.acc))}}
+const ini=()=>T.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const art=x=>`<div class="ph" style="--c:${COL[x.col]||'#ddd'}"></div>`;
+const card=x=>`<div class="card" role="button" tabindex="0" data-a="open" data-v="${x.id}">${x.st==='r'?'<span class="tag">Reservado</span>':''}<p class="t">${esc(x.m)}</p><div class="m"><span>${sv(P.bat,14)}${x.b}%</span><span>${sv(P.chip,14)}${x.cap}</span></div>${art(x)}<div class="pp">${x.p} USD</div></div>`;
+function list(){const q=S.q.toLowerCase();return D.filter(x=>x.st!=='s'&&(S.chip==='Todos'||x.m.startsWith(S.chip))&&(!q||(x.m+' '+x.col).toLowerCase().includes(q))&&(!S.cap||x.cap===S.cap)&&(!S.cond||x.cond===S.cond)&&(!S.maxp||x.p<=+S.maxp))}
+const grid=()=>{const l=list();return l.length?`<div class="grid">${l.map(card).join('')}</div>`:'<div class="panel muted" style="text-align:center">No hay equipos con esos filtros.</div>'};
+const opt=(a,v)=>a.map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('');
+const toast=m=>{S.toast=m;render();setTimeout(()=>{S.toast='';const t=$('.toast');t&&t.remove()},2200)};
+const dark=()=>(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';
+function header(pre){const tabs=S.mode==='c'?`<nav class="tabs">${[['home','Inicio'],['buscar','Buscar'],['tienda','Tienda']].map(([v,l])=>`<button data-a="go" data-v="${v}" class="${S.view===v?'on':''}">${l}</button>`).join('')}</nav><button class="ib" data-a="go" data-v="buscar" aria-label="Buscar">${sv(P.search)}</button>`:'';
+return `<header class="h"><div class="logo" data-lg>${ini()}</div><h1>${pre}<span data-nm>${esc(T.name)}</span></h1>${tabs}<button class="ib" data-a="theme" aria-label="Cambiar entre modo claro y oscuro">${sv(P.sun)}</button></header>`}
+function client(){let b='';
+if(S.view==='home')b=`<div class="chips">${['Todos','iPhone 15','iPhone 14','iPhone 13','iPhone 12','iPhone 11'].map(c=>`<button class="chip${S.chip===c?' on':''}" data-a="chip" data-v="${c}">${c}</button>`).join('')}</div><div id="res">${grid()}</div>`;
+else if(S.view==='buscar')b=`<div class="panel f"><label>Buscar modelo o color<input id="q" value="${esc(S.q)}" placeholder="Ej. iPhone 14 azul"></label><div class="two"><label>Capacidad<select id="fcap"><option value="">Todas</option>${opt(['64 GB','128 GB','256 GB','512 GB'],S.cap)}</select></label><label>Condición<select id="fcond"><option value="">Todas</option>${opt(['Nuevo','Seminuevo','Usado'],S.cond)}</select></label></div><label>Precio máximo (USD)<select id="fmax"><option value="">Sin límite</option>${[400,600,800,1000,1200].map(n=>`<option${S.maxp==n?' selected':''}>${n}</option>`).join('')}</select></label></div><div id="res">${grid()}</div>`;
+else if(S.view==='tienda')b=`<div class="panel" style="text-align:center"><div class="logo" style="width:72px;height:72px;margin:0 auto 12px;font-size:22px" data-lg>${ini()}</div><h2 data-nm>${esc(T.name)}</h2><p class="muted">iPhone nuevos y usados con el estado real de cada equipo.</p><p>WhatsApp: <b>${esc(T.wa)}</b></p><button class="btn wa" data-a="wa">Escribir por WhatsApp</button></div>`;
+else{const x=D.find(i=>i.id===S.sel);const sp=(k,v)=>`<div class="spec"><span>${k}</span><span><b>${v}</b></span></div>`;
+b=`<button class="btn g" data-a="back" style="margin-bottom:16px">← Volver al catálogo</button><div class="det"><div><div class="big">${art(x)}</div><div class="th"><div></div><div></div><div></div></div></div><div><h2>${esc(x.m)} · ${x.cap}</h2><p style="font-size:24px;font-weight:700;margin:8px 0 12px">${x.p} USD</p>${sp('Condición',x.cond)}${sp('Batería',x.b+' %')}${sp('Capacidad',x.cap)}${sp('Color',x.col)}${sp('Piezas cambiadas',esc(x.parts))}<p class="muted">${esc(x.d)}</p><button class="btn wa" style="width:100%" data-a="wa">Consultar por WhatsApp</button></div></div>`}
+const nav=`<nav class="bn">${[['home','Inicio',P.home],['buscar','Buscar',P.search],['tienda','Tienda',P.store]].map(([v,l,p])=>`<button data-a="go" data-v="${v}" class="${S.view===v||(v==='home'&&S.view==='det')?'on':''}">${sv(p,26)}${l}</button>`).join('')}</nav>`;
+return header('')+`<main class="wrap">${b}</main>`+nav}
+function panel(){let b='';
+if(S.tab==='eq')b=`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>Equipos</h2><button class="btn" data-a="add">+ Agregar iPhone</button></div>${D.map(x=>`<div class="row${x.st==='s'?' sold':''}">${art(x)}<div class="i"><b>${esc(x.m)} · ${x.cap}</b> · ${x.p} USD${x.st==='s'?' <span class="tag" style="position:static;margin-left:6px">Vendido</span>':''}<small>${x.cod?'Código: <b>'+esc(x.cod)+'</b>':'Sin código'}</small></div><select data-a="st" data-v="${x.id}" aria-label="Estado de ${esc(x.m)}">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${x.st===k?' selected':''}>${v}</option>`).join('')}</select><button class="btn g" data-a="edit" data-v="${x.id}">Editar</button><button class="btn g" data-a="del">Eliminar</button></div>`).join('')}</div>`;
+else if(S.tab==='ms')b=`<div class="panel f"><h2>Mi tienda</h2><div class="two"><label>Nombre de la tienda<input id="sn" value="${esc(T.name)}"></label><label>Número de WhatsApp<input id="sw" value="${esc(T.wa)}"></label></div><div><button class="btn g" data-a="logo">Subir logo</button></div><b>Colores</b><div class="two"><label>Header<input type="color" data-c="hdr" value="${C.hdr}"></label><label>Fondo<input type="color" data-c="bg" value="${C.bg}"></label><label>Tarjetas<input type="color" data-c="card" value="${C.card}"></label><label>Botones y acento<input type="color" data-c="acc" value="${C.acc}"></label></div><span class="muted">El texto del header cambia solo a blanco o negro para que siempre se lea. Los cambios se ven al instante. Si no eliges acento, en modo oscuro se usa blanco para que se vea bien.</span><label>Tema por defecto<select id="th"><option value="system">Según el dispositivo</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label><label>Link del catálogo<input readonly value="manzana-shop.vercel.app"></label><div><button class="btn" data-a="copy">Copiar link</button></div></div>`;
+else b=`<div class="panel f"><h2>Cuenta</h2><label>Usuario o correo<input value="admin@manzanashop.com"></label><label>Nueva contraseña<input type="password" placeholder="••••••••"></label><div><button class="btn" data-a="saveacc">Guardar cambios</button></div></div>`;
+return header('Panel · ')+`<main class="wrap"><div class="chips">${[['eq','Equipos'],['ms','Mi tienda'],['ac','Cuenta']].map(([v,l])=>`<button class="chip${S.tab===v?' on':''}" data-a="tab" data-v="${v}">${l}</button>`).join('')}</div>${b}</main>`}
+const modal=()=>{const e=D.find(i=>i.id===S.edit)||{m:'iPhone 15 Pro',cap:'64 GB',col:'Rosa',p:500,b:90,cond:'Usado',parts:'',d:'',cod:'',imei:''};return `<div class="modal"><div><div class="f"><h2>${S.edit?'Editar':'Agregar'} iPhone</h2><label>Modelo<select id="nm">${opt(['iPhone 15 Pro Max','iPhone 15 Pro','iPhone 15','iPhone 14 Pro','iPhone 14','iPhone 13 Pro','iPhone 13','iPhone 12','iPhone 11'],e.m)}</select></label><div class="two"><label>Capacidad<select id="nc">${opt(['64 GB','128 GB','256 GB','512 GB'],e.cap)}</select></label><label>Color<select id="nk">${opt(Object.keys(COL),e.col)}</select></label><label>Precio (USD)<input id="np" type="number" value="${e.p}"></label><label>Batería (%)<input id="nb" type="number" value="${e.b}"></label></div><label>Condición<select id="nd">${opt(['Nuevo','Seminuevo','Usado'],e.cond)}</select></label><label>Piezas cambiadas<input id="nx" value="${esc(e.parts==='Ninguna'?'':e.parts)}" placeholder="Ej. Batería nueva"></label><label>Descripción<textarea id="ne">${esc(e.d)}</textarea></label><label>Código interno (opcional)<input id="nq" value="${esc(e.cod)}" placeholder="Ej. MS-015"></label><label>IMEI (opcional, privado)<input id="ni" inputmode="numeric" value="${esc(e.imei)}"></label><div class="drop">Arrastra fotos aquí. Se convierten solas a un formato liviano.</div><div class="two"><button class="btn g" data-a="close">Cancelar</button><button class="btn" data-a="save">Guardar</button></div></div></div></div>`};
+function render(){const y=window.scrollY;$('#app').innerHTML=`<div class="demo">Prototipo · Ver como: <button data-a="mode" data-v="c" class="${S.mode==='c'?'on':''}">Cliente</button><button data-a="mode" data-v="v" class="${S.mode==='v'?'on':''}">Vendedor</button></div>`+(S.mode==='c'?client():panel())+(S.modal?modal():'')+(S.toast?`<div class="toast" role="status">${esc(S.toast)}</div>`:'');window.scrollTo(0,y)}
+function act(a,v,el){
+if(a==='mode'){S.mode=v;S.view='home';S.tab='eq'}else if(a==='go'){S.view=v;window.scrollTo(0,0)}else if(a==='open'){S.sel=+v;S.view='det';window.scrollTo(0,0)}else if(a==='back')S.view='home';
+else if(a==='chip')S.chip=v;else if(a==='tab')S.tab=v;
+else if(a==='theme'){document.documentElement.dataset.theme=dark()?'light':'dark'}
+else if(a==='wa'){const x=D.find(i=>i.id===S.sel);return toast(x&&S.view==='det'?`Se abriría WhatsApp con: “Hola, me interesa el ${x.m} ${x.cap} (${x.p} USD).”`:'Se abriría WhatsApp con la tienda.')}
+else if(a==='add'){S.edit=null;S.modal=true}else if(a==='close'){S.modal=false}
+else if(a==='save'){const g=i=>$('#'+i).value;const o={m:g('nm'),cap:g('nc'),col:g('nk'),p:+g('np')||0,b:+g('nb')||0,cond:g('nd'),parts:g('nx')||'Ninguna',d:g('ne'),cod:g('nq').trim(),imei:g('ni').trim()};const x=S.edit&&D.find(i=>i.id===S.edit);if(x)Object.assign(x,o);else D.unshift({id:Date.now(),st:'d',...o});S.modal=false;S.edit=null;return toast(x?'Cambios guardados (demostración).':'iPhone agregado (demostración).')}
+else if(a==='edit'){S.edit=+v;S.modal=true}else if(a==='del')return toast('Aquí se pediría confirmación antes de eliminar.');
+else if(a==='logo')return toast('Aquí se subiría el logo (PNG o SVG).');else if(a==='copy')return toast('Link copiado: manzana-shop.vercel.app');else if(a==='saveacc')return toast('Cambios de cuenta guardados (demostración).');
+render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT')return;act(b.dataset.a,b.dataset.v,b)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card[data-a]')){e.preventDefault();act('open',e.target.dataset.v)}});
+document.addEventListener('input',e=>{const t=e.target,r=()=>{const g=$('#res');g&&(g.innerHTML=grid())};
+if(t.id==='q'){S.q=t.value;r()}
+else if(t.dataset.c){C[t.dataset.c]=t.value;if(t.dataset.c==='acc')C.custom=true;colors()}
+else if(t.id==='sn'){T.name=t.value||' ';document.querySelectorAll('[data-nm]').forEach(n=>n.textContent=T.name);document.querySelectorAll('[data-lg]').forEach(n=>n.textContent=ini())}
+else if(t.id==='sw')T.wa=t.value});
+document.addEventListener('change',e=>{const t=e.target,r=()=>{const g=$('#res');g&&(g.innerHTML=grid())};
+if(t.id==='fcap'){S.cap=t.value;r()}else if(t.id==='fcond'){S.cond=t.value;r()}else if(t.id==='fmax'){S.maxp=t.value;r()}
+else if(t.id==='th'){t.value==='system'?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=t.value}
+else if(t.dataset.a==='st'){const x=D.find(i=>i.id===+t.dataset.v);x.st=t.value;render()}});
+colors();render();
+</script>
+</body>
+</html>
