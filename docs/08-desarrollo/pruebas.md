@@ -33,4 +33,4 @@ Playwright corre en Chromium, WebKit (Safari) y Firefox, en tamaño celular y PC
 
 - Antes de fusionar a `develop`: unitarias + integración.
 - Antes de fusionar a `main`: todas, incluido Playwright.
-- ⚠️ Propuesta: GitHub Actions que las ejecute automáticamente ([P-17](../07-pendientes/pendientes.md#p-17)).
+- GitHub Actions ejecuta pruebas y verifica la sincronización de contratos automáticamente ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)).

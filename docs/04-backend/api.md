@@ -2,7 +2,7 @@
 
 > Última actualización: 2026-12-10
 >
-> ⚠️ **Diseño propuesto** de endpoints y DTOs, pendiente de aprobación ([P-17](../07-pendientes/pendientes.md#p-17)). Al implementarse, la fuente de verdad será `contratos/openapi.json` y este documento se mantiene sincronizado ([reglas](../README.md#reglas-de-mantenimiento)).
+> Diseño de endpoints y DTOs confirmado ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)). Al implementarse, la fuente de verdad será `contratos/openapi.json` y este documento se mantiene sincronizado ([reglas](../README.md#reglas-de-mantenimiento)).
 
 ## 1. Convenciones
 
@@ -140,5 +140,5 @@ type SesionDto = { usuario: string; debeCambiarContrasena: boolean };
 ## 6. OpenAPI
 
 - Documento generado por `Microsoft.AspNetCore.OpenApi` (.NET 10) y exportado a `contratos/openapi.json`.
-- En desarrollo se publica en `/openapi/v1.json` (con interfaz de exploración ⚠️ Scalar, propuesta).
+- En desarrollo se publica en `/openapi/v1.json` (con **Scalar** para exploración interactiva).
 - Procedimiento: [contratos-compartidos.md](../08-desarrollo/contratos-compartidos.md).

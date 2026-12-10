@@ -2,7 +2,7 @@
 
 > Última actualización: 2026-12-10
 >
-> ⚠️ Estructura de carpetas y estrategia de renderizado son **propuesta** ([P-17](../07-pendientes/pendientes.md#p-17)). Las rutas reflejan las pantallas confirmadas.
+> Estructura de carpetas, rutas y estrategia de renderizado confirmadas ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)).
 
 ## 1. Rutas
 
@@ -67,8 +67,8 @@ frontend/
 
 ## 3. Datos y renderizado
 
-- **Páginas públicas**: Server Components que llaman a la API desde el servidor (`API_URL`). Caché con revalidación corta (ej. 60 s) ⚠️ propuesta, para que un cambio del vendedor se vea casi al instante sin saturar la API.
-- **Filtros y búsqueda**: en el cliente, sobre la lista ya cargada (el catálogo es pequeño). Estado reflejado en la URL (`?q=&capacidad=`) para poder compartir búsquedas ⚠️ propuesta.
+- **Páginas públicas**: Server Components que llaman a la API desde el servidor (`API_URL`). Caché con revalidación corta (60 s), para que un cambio del vendedor se vea casi al instante sin saturar la API.
+- **Filtros y búsqueda**: en el cliente, sobre la lista ya cargada (el catálogo es pequeño). Estado reflejado en la URL (`?q=&capacidad=`) para poder compartir búsquedas.
 - **Panel**: Client Components que llaman a `/backend/api/panel/*` con la cookie de sesión.
 - **Open Graph**: `generateMetadata` en `/equipo/[id]` y en `/` con título, precio y portada ([RNF-09](../01-producto/requisitos-no-funcionales.md)).
 

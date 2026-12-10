@@ -4,7 +4,7 @@ Catálogo público y panel del vendedor en **Next.js 16** (App Router) + React 1
 
 > Última actualización: 2026-12-10 · Estado: 🟡 sin código todavía.
 
-## Estructura prevista ⚠️ Propuesta
+## Estructura prevista
 
 Ver [estructura-y-rutas.md](../docs/05-frontend/estructura-y-rutas.md).
 

@@ -62,3 +62,4 @@ Lo que implica: ventajas, costos, riesgos asumidos y trabajo que genera.
 | [DEC-016](DEC-016-precios-solo-usd.md) | Precios solo en USD | Aceptada |
 | [DEC-017](DEC-017-datos-privados.md) | IMEI y código interno privados | Aceptada |
 | [DEC-018](DEC-018-tabla-de-modelos.md) | Tabla de modelos editable desde iPhone 11 | Aceptada |
+| [DEC-019](DEC-019-diseno-tecnico-base.md) | Diseño técnico base (cierre de P-17) | Aceptada |

@@ -42,4 +42,4 @@ npm run build
 2. Actualizas [api.md](../04-backend/api.md) en el mismo commit.
 3. Nunca se duplican tipos de la API a mano en el frontend.
 4. Los nombres de los esquemas OpenAPI son los de los DTOs en C# (`EquipoPublicoDto`), así se reconocen en ambos lados.
-5. ⚠️ Propuesta: verificación automática en CI que regenera el contrato y falla si hay diferencias con el versionado ([P-17](../07-pendientes/pendientes.md#p-17)).
+5. Verificación automática en CI (GitHub Actions) que regenera el contrato y falla si hay diferencias con el versionado ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)).

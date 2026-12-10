@@ -51,7 +51,7 @@ Los **textos visibles** (interfaz, mensajes, documentación) sí llevan tildes y
 - `strict: true`. Prohibido `any` salvo justificación.
 - Tipos de la API solo desde `src/contratos/api.d.ts`.
 - Estilos con Tailwind usando los tokens del [sistema visual](../02-diseno/sistema-visual.md); sin colores sueltos.
-- Formato y lint: ESLint (config de Next.js) + Prettier ⚠️ propuesta.
+- Formato y lint: ESLint (config de Next.js) + Prettier ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)).
 
 ## 6. Mensajes de commit
 

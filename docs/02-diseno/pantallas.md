@@ -14,7 +14,7 @@ Navegación: **Inicio · Buscar · Tienda** (barra inferior en celular/tablet, p
 3. Sin resultados: panel centrado "No hay equipos con esos filtros."
 
 ### Buscar
-1. Panel con: campo "Buscar modelo o color" (placeholder "Ej. iPhone 14 azul"), selects **Capacidad** (Todas, 64 GB … 1 TB), **Condición** (Todas, Nuevo, Seminuevo, Usado) y **Precio máximo (USD)** (Sin límite, 400, 600, 800, 1000, 1200 ⚠️ valores del prototipo, [P-17](../07-pendientes/pendientes.md#p-17)).
+1. Panel con: campo "Buscar modelo o color" (placeholder "Ej. iPhone 14 azul"), selects **Capacidad** (Todas, 64 GB … 1 TB), **Condición** (Todas, Nuevo, Seminuevo, Usado) y **Precio máximo (USD)** (Sin límite, 400, 600, 800, 1000, 1200, 1500, 1800).
 2. Debajo, la grilla con resultados que se actualiza al escribir.
 
 ### Detalle del equipo
@@ -41,7 +41,7 @@ Mensaje "Por seguridad, cambia tu usuario y contraseña antes de continuar." Cam
 ### Equipos
 1. Título "Equipos" + botón principal **+ Agregar iPhone**.
 2. Lista de **FilaEquipo** (vendidos atenuados).
-3. ⚠️ Gestión de modelos: acceso desde esta pestaña (botón secundario "Modelos") — ubicación propuesta, [P-17](../07-pendientes/pendientes.md#p-17).
+3. Gestión de modelos: acceso desde esta pestaña mediante el botón secundario "Modelos" (lleva a `/panel/modelos`).
 
 ### Modal Agregar / Editar iPhone
 Campos en este orden: Modelo (select) · Capacidad (select) · Color (texto con sugerencias) · Precio (USD) · Batería (%) · Condición · Piezas cambiadas · Descripción · Código interno (opcional) · IMEI (opcional, privado) · ZonaFotos · botones Cancelar / Guardar.

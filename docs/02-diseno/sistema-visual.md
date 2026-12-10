@@ -131,4 +131,4 @@ Las tarjetas usan las dos sombras juntas. La sombra de modal es provisional hast
 
 ## 9. Iconos
 
-Trazo lineal de 1,8 px, extremos redondeados, 22 px en header y 26 px en barra inferior (estilo del prototipo). ⚠️ Librería sugerida: Lucide (mismo estilo) — ver [P-17](../07-pendientes/pendientes.md#p-17).
+Trazo lineal de 1,8 px, extremos redondeados, 22 px en header y 26 px en barra inferior (estilo del prototipo). Librería: **Lucide** ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)).

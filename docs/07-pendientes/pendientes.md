@@ -54,20 +54,6 @@ Todo lo que está **pendiente o propuesto** en un solo lugar. **Nada de esto se 
 ### P-16
 **Herramienta para generar el hash de contraseña** (usuario inicial y restablecimiento). Propuesta: comando de consola en la API (`dotnet run -- generar-hash`) que use el mismo `PasswordHasher`.
 
-### P-17
-**Diseño técnico propuesto, a aprobar en bloque o por partes:**
-- Estructura de carpetas de [backend](../../backend/README.md) y [frontend](../05-frontend/estructura-y-rutas.md).
-- Endpoints y DTOs de [api.md](../04-backend/api.md).
-- Tipos, longitudes e índices de [modelo-de-datos.md](../04-backend/modelo-de-datos.md) (incluida validación Luhn del IMEI).
-- Hash con `PasswordHasher` de ASP.NET Core Identity y contraseña mínima de 8 caracteres.
-- Migraciones aplicadas al iniciar la API.
-- Caché con revalidación de 60 s y filtros reflejados en la URL.
-- Ubicación de la gestión de modelos (botón "Modelos" en Equipos → `/panel/modelos`).
-- Valores del filtro de precio máximo (400, 600, 800, 1000, 1200 del prototipo).
-- Librería de iconos Lucide; ESLint + Prettier; Scalar para explorar OpenAPI.
-- Encabezados de seguridad en Next.js.
-- GitHub Actions para pruebas y verificación del contrato.
-
 ### P-18
 **Lista inicial de modelos.** Verificar con el dueño la tabla de [modelo-de-datos.md](../04-backend/modelo-de-datos.md#4-datos-iniciales-migraciones) (en especial los modelos de 2026, como un posible iPhone 17e) antes de crear la migración.
 
@@ -87,3 +73,4 @@ Todo lo que está **pendiente o propuesto** en un solo lugar. **Nada de esto se 
 | §5 | Contraste de `#8E8E93` | `#6E6E73` para texto < 14 px en modo claro ([DEC-015](../06-decisiones/DEC-015-colores-personalizables-por-modo.md)). |
 | §7 | Node 24 LTS | Confirmado como versión recomendada (instalación → [P-19](#p-19)). |
 | §7 | Testcontainers | Reemplazado por PostgreSQL local ([DEC-014](../06-decisiones/DEC-014-pruebas-con-postgresql-local.md)). |
+| P-17 | Diseño técnico base (11 bloques) | Aprobado por el dueño ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)). Filtro de precio ampliado hasta 1800 USD y validación Luhn activada. |

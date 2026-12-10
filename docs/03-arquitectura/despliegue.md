@@ -39,7 +39,7 @@ async rewrites() {
 - Servicio desde el repositorio con **Root Directory `backend`** y su `Dockerfile` (Railway construye la imagen en sus servidores; no se necesita Docker local).
 - PostgreSQL gestionado por Railway. ⚠️ Versión según lo que ofrezca ([P-15](../07-pendientes/pendientes.md#p-15)).
 - Plan gratis: poco crédito y el servicio se duerme sin tráfico (la primera visita tras un rato puede tardar). Plan Hobby: USD 5 al mes.
-- Las migraciones de EF Core se aplican al iniciar la API ⚠️ propuesta ([P-17](../07-pendientes/pendientes.md#p-17)).
+- Las migraciones de EF Core se aplican automáticamente al iniciar la API ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)).
 
 ### Variables de entorno (Railway)
 

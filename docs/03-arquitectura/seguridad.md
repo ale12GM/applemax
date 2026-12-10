@@ -26,8 +26,8 @@
 
 ### 2.2 Contraseñas
 
-- Hash con `PasswordHasher` de ASP.NET Core Identity (PBKDF2 con sal) ⚠️ propuesta ([P-17](../07-pendientes/pendientes.md#p-17)).
-- Longitud mínima: 8 caracteres ⚠️ propuesta.
+- Hash con `PasswordHasher` de ASP.NET Core Identity (PBKDF2 con sal) ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)).
+- Longitud mínima: 8 caracteres.
 - Cambiar usuario o contraseña exige la **contraseña actual**.
 - Nunca se registran contraseñas en logs.
 
@@ -69,4 +69,4 @@ Propuesta:
 ## 6. Encabezados y transporte
 
 - HTTPS en todos los entornos publicados (Vercel y Railway lo dan por defecto).
-- Encabezados de seguridad en Next.js: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` ⚠️ propuesta.
+- Encabezados de seguridad en Next.js: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`.

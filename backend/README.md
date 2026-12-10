@@ -4,7 +4,7 @@ API REST en **.NET 10** (C# 14, ASP.NET Core minimal APIs, EF Core 10 + Npgsql) 
 
 > Última actualización: 2026-12-10 · Estado: 🟡 sin código todavía.
 
-## Estructura prevista ⚠️ Propuesta
+## Estructura prevista
 
 ```
 backend/

@@ -2,7 +2,7 @@
 
 > Última actualización: 2026-12-10
 >
-> Los **campos y reglas de negocio** están confirmados. Los **tipos exactos, longitudes e índices** son ⚠️ propuesta técnica ([P-17](../07-pendientes/pendientes.md#p-17)).
+> Campos, reglas de negocio, tipos, longitudes e índices confirmados ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)).
 
 ## 1. Diagrama
 
@@ -84,7 +84,7 @@ erDiagram
 | `descripcion` | `text` | — | Máximo 2.000 caracteres. |
 | `estado` | `varchar(12)` | ✅ | `disponible` (por defecto), `reservado`, `vendido`. |
 | `codigo_interno` | `varchar(20)` | — | **Privado.** Único si se informa (índice único parcial). Ej. `MS-015`. |
-| `imei` | `char(15)` | — | **Privado.** Exactamente 15 dígitos. ⚠️ Validar dígito de control (Luhn): propuesta. |
+| `imei` | `char(15)` | — | **Privado.** Exactamente 15 dígitos con validación de dígito de control (Luhn). |
 | `creado_en` | `timestamptz` | ✅ | Automático. |
 | `actualizado_en` | `timestamptz` | ✅ | Automático. |
 
