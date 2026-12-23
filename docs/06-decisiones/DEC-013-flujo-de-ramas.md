@@ -5,7 +5,7 @@
 - **Aprobada por:** dueño, 2026-12-10
 
 ## Contexto
-Un único desarrollador, con despliegues automáticos en Vercel y Railway desde Git.
+Un único desarrollador, con despliegues automáticos en Vercel y Render desde Git.
 
 ## Decisión
 Ramas `main` (producción), `develop` (integración), `feature/<nombre>` (desde y hacia `develop`) y `hotfix/<nombre>` (desde `main`, vuelve a `main` y `develop`). Commits en español con prefijos `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `test:`.

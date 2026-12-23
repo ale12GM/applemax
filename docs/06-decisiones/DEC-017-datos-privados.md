@@ -1,6 +1,6 @@
 # DEC-017 — IMEI y código interno privados
 
-- **Estado:** Aceptada
+- **Estado:** Aceptada (actualizada por [DEC-021](DEC-021-eliminar-codigo-interno.md): se elimina `codigo_interno`)
 - **Fecha:** 2026-12-09
 - **Aprobada por:** dueño (contexto v5)
 
@@ -16,6 +16,9 @@ El vendedor necesita identificar equipos parecidos (código interno, ej. `MS-015
 
 ## Alternativas descartadas
 - **Mostrar el IMEI parcialmente al cliente:** no lo pidió el dueño; se puede proponer en el futuro.
+
+## Nota de actualización (2026-12-22)
+Por [DEC-021](DEC-021-eliminar-codigo-interno.md), se eliminó `codigo_interno`. Solo **`imei`** permanece como dato opcional y privado del equipo.
 
 ## Consecuencias
 - Dos familias de DTOs (`*PublicoDto` / `*PanelDto`).

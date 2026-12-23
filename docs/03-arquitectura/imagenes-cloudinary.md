@@ -1,6 +1,6 @@
 # Imágenes — Cloudinary
 
-> Última actualización: 2026-12-10
+> Última actualización: 2026-12-22
 
 ## 1. Decisión
 
@@ -17,7 +17,7 @@ Fotos en **Cloudinary** con **subida firmada desde el navegador**. El backend so
 - Carpeta: `manzana-shop/equipos` (fotos) y `manzana-shop/tienda` (logo).
 - **Sin límite de fotos** por equipo. La de orden 0 es la portada.
 - Subida de varias fotos en paralelo con barra de progreso.
-- ⚠️ Límite de tamaño por archivo y compresión previa en el navegador: [P-07](../07-pendientes/pendientes.md#p-07).
+- Límite máximo: **15 MB por archivo**. Sin compresión previa en el navegador (Cloudinary optimiza la entrega con `f_auto,q_auto`).
 - ⚠️ **Probar con una foto real de iPhone (HEIC)** antes de dar por cerrado: [P-03](../07-pendientes/pendientes.md#p-03).
 
 ## 3. Entrega
@@ -43,8 +43,8 @@ En Next.js se usa un **loader propio de Cloudinary** para `next/image` (o `<img>
 
 - 25 créditos al mes. 1 crédito = 1 GB de almacenamiento **o** 1 GB de transferencia **o** 1.000 transformaciones.
 - Para ahorrar transformaciones se usa un conjunto **fijo** de tamaños (tabla anterior).
-- ⚠️ Idea: mostrar en el panel cuánto se usa del plan: [P-04](../07-pendientes/pendientes.md#p-04).
+- El uso del plan (créditos consumidos y disponibles) se muestra en la pestaña **Cuenta** del panel, consultado por el backend vía la Admin API de Cloudinary (`GET /api/panel/cloudinary/uso`).
 
 ## 5. Eliminación
 
-⚠️ Pendiente: al eliminar una foto o un equipo, ¿se borra también en Cloudinary (API de administración desde el backend)? Ver [P-09](../07-pendientes/pendientes.md#p-09). Propuesta: sí, borrarla para no gastar almacenamiento.
+Al eliminar una foto o un equipo, el borrado es **definitivo** (previa confirmación en el panel) y el backend también elimina las imágenes correspondientes en **Cloudinary** mediante la API de administración para no consumir almacenamiento innecesario.

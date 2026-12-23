@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagrama ER — Base de datos Manzana Shop</title>
+  <style>
+    :root {
+      --bg: #F5F5F7;
+      --card: #FFFFFF;
+      --surface: #F9F9FB;
+      --tx: #111111;
+      --sub: #6E6E73;
+      --bd: #E5E5EA;
+      --pk: #111111;
+      --pk-bg: #ECECEE;
+      --fk: #1D4ED8;
+      --uk: #15803D;
+      --priv: #B45309;
+      --priv-bg: rgba(245, 158, 11, 0.14);
+      --accent: #111111;
+      --accent-tx: #FFFFFF;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.04), 0 10px 26px rgba(0, 0, 0, 0.05);
+      color-scheme: light;
+    }
+
+    :root[data-tema="oscuro"] {
+      --bg: #0B0B0C;
+      --card: #1C1C1E;
+      --surface: #141416;
+      --tx: #F5F5F7;
+      --sub: #9A9AA1;
+      --bd: #2C2C2E;
+      --pk: #F5F5F7;
+      --pk-bg: #2C2C2E;
+      --fk: #60A5FA;
+      --uk: #4ADE80;
+      --priv: #FBBF24;
+      --priv-bg: rgba(245, 158, 11, 0.16);
+      --accent: #F5F5F7;
+      --accent-tx: #111111;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.40), 0 12px 28px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      background: var(--bg);
+      color: var(--tx);
+    }
+    .contenedor {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+    .cabecera {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--bd);
+    }
+    .eyebrow {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--sub);
+    }
+    h1 { margin: 4px 0 4px; font-size: 24px; line-height: 1.2; }
+    h2 { margin: 0; font-size: 15px; }
+    .sub { margin: 0; font-size: 13px; color: var(--sub); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    .leyenda {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: var(--card);
+      border: 1px solid var(--bd);
+    }
+    .b-pk { color: var(--pk); font-weight: 800; }
+    .b-fk { color: var(--fk); font-weight: 800; }
+    .b-uk { color: var(--uk); font-weight: 800; }
+    .b-priv { color: var(--priv); font-weight: 800; }
+
+    .controles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--bd);
+      background: var(--card);
+      color: var(--tx);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.activo {
+      background: var(--accent);
+      color: var(--accent-tx);
+      border-color: var(--accent);
+    }
+    .btn.priv-on {
+      background: var(--priv-bg);
+      color: var(--priv);
+      border-color: var(--priv);
+    }
+    .derecha { margin-left: auto; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+    .panel-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .er-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (min-width: 1020px) {
+      .er-grid {
+        grid-template-columns: 1fr auto 1.25fr auto 1fr;
+      }
+    }
+
+    .conector-pc {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      align-self: center;
+      color: var(--sub);
+      font-size: 11px;
+      text-align: center;
+      gap: 3px;
+    }
+    .conector-movil {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      color: var(--sub);
+      font-size: 12px;
+    }
+    @media (min-width: 1020px) {
+      .conector-pc { display: flex; }
+      .conector-movil { display: none; }
+    }
+
+    .grid-dos {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (min-width: 780px) {
+      .grid-dos { grid-template-columns: 1fr 1fr; }
+    }
+
+    .tabla-card {
+      background: var(--surface);
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, box-shadow 0.14s ease;
+    }
+    .tabla-card:hover { transform: translateY(-2px); }
+    .tabla-card.seleccionada {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(127, 127, 127, 0.25);
+    }
+    .tabla-card.atenuada { opacity: 0.35; }
+
+    .tabla-head {
+      padding: 10px 12px;
+      background: var(--card);
+      border-bottom: 1px solid var(--bd);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .tabla-head strong { font-size: 14px; }
+    .tabla-head span { font-size: 11px; color: var(--sub); }
+
+    .col-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--bd);
+      font-size: 12px;
+    }
+    .col-row:last-child { border-bottom: 0; }
+    .col-row.priv { background: var(--priv-bg); }
+    .col-izq {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .col-clave {
+      width: 28px;
+      flex: none;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .col-nombre {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .col-nombre.opt { font-weight: 400; color: var(--sub); }
+    .col-tipo { font-size: 11px; color: var(--sub); flex: none; }
+    .tag-priv {
+      padding: 1px 6px;
+      border-radius: 9999px;
+      border: 1px solid var(--priv);
+      color: var(--priv);
+      font-size: 10px;
+      font-weight: 800;
+      flex: none;
+    }
+
+    .detalle-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--bd);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: 0; }
+    th { color: var(--sub); font-weight: 600; white-space: nowrap; }
+    td.nowrap { white-space: nowrap; }
+    tr.priv td { background: var(--priv-bg); }
+
+    .indices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .idx-pill {
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--bd);
+      font-size: 11px;
+    }
+    .reglas ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 12px;
+      color: var(--sub);
+      display: grid;
+      gap: 4px;
+    }
+
+    .grid-tres {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 780px) {
+      .grid-tres { grid-template-columns: repeat(3, 1fr); }
+    }
+    .card-nf {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 6px;
+    }
+    .card-nf p { margin: 0; font-size: 12px; color: var(--sub); }
+    .nota-sync {
+      font-size: 12px;
+      color: var(--sub);
+      text-align: center;
+      padding-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <header class="cabecera">
+      <div>
+        <p class="eyebrow">PostgreSQL 17 · EF Core 10 · Actualizado 2026-12-22</p>
+        <h1>Diagrama Entidad-Relación — Manzana Shop</h1>
+        <p class="sub">
+          5 tablas normalizadas (3FN) sincronizadas con <span class="mono">docs/04-backend/modelo-de-datos.md</span>. Haz clic en cualquier tabla para ver sus reglas e índices.
+        </p>
+      </div>
+      <div class="leyenda">
+        <span class="pill"><span class="b-pk">PK</span> Llave primaria</span>
+        <span class="pill"><span class="b-fk">FK</span> Llave foránea</span>
+        <span class="pill"><span class="b-uk">UK</span> Único</span>
+        <span class="pill"><span class="b-priv">PRIV</span> Solo panel</span>
+      </div>
+    </header>
+
+    <div class="controles">
+      <button type="button" class="btn activo" data-filtro="todas">Todas (5)</button>
+      <button type="button" class="btn" data-filtro="catalogo">Catálogo relacional (3)</button>
+      <button type="button" class="btn" data-filtro="sistema">Configuración y acceso (2)</button>
+      <button type="button" class="btn" id="btnPrivados">Resaltar campos privados</button>
+      <button type="button" class="btn derecha" id="btnTema">Modo oscuro</button>
+    </div>
+
+    <section id="secCatalogo" class="panel">
+      <div class="panel-top">
+        <h2>1. Núcleo relacional del catálogo</h2>
+        <span class="sub mono">modelos (1) ── (0..*) equipos (1) ── (0..*) fotos_equipo</span>
+      </div>
+      <div class="er-grid">
+        <div id="card-modelos" class="tabla-card" data-tabla="modelos" data-grupo="catalogo"></div>
+
+        <div class="conector-pc">
+          <span>clasifica</span>
+          <svg width="68" height="26" viewBox="0 0 68 26" aria-hidden="true">
+            <line x1="2" y1="13" x2="66" y2="13" stroke="currentColor" stroke-width="2"/>
+            <line x1="10" y1="6" x2="10" y2="20" stroke="currentColor" stroke-width="2"/>
+            <line x1="16" y1="6" x2="16" y2="20" stroke="currentColor" stroke-width="2"/>
+            <circle cx="48" cy="13" r="4" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+            <line x1="54" y1="13" x2="66" y2="5" stroke="currentColor" stroke-width="2"/>
+            <line x1="54" y1="13" x2="66" y2="21" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <span class="mono">1 : N</span>
+          <span>No borra si<br>tiene equipos</span>
+        </div>
+        <div class="conector-movil"><span class="mono"><b>1 : N</b></span> · clasifica (no borra si tiene equipos)</div>
+
+        <div id="card-equipos" class="tabla-card" data-tabla="equipos" data-grupo="catalogo"></div>
+
+        <div class="conector-pc">
+          <span>tiene</span>
+          <svg width="68" height="26" viewBox="0 0 68 26" aria-hidden="true">
+            <line x1="2" y1="13" x2="66" y2="13" stroke="currentColor" stroke-width="2"/>
+            <line x1="10" y1="6" x2="10" y2="20" stroke="currentColor" stroke-width="2"/>
+            <line x1="16" y1="6" x2="16" y2="20" stroke="currentColor" stroke-width="2"/>
+            <circle cx="48" cy="13" r="4" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+            <line x1="54" y1="13" x2="66" y2="5" stroke="currentColor" stroke-width="2"/>
+            <line x1="54" y1="13" x2="66" y2="21" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <span class="mono">1 : N</span>
+          <span>Borrado en<br>cascada</span>
+        </div>
+        <div class="conector-movil"><span class="mono"><b>1 : N</b></span> · tiene (borrado en cascada)</div>
+
+        <div id="card-fotos_equipo" class="tabla-card" data-tabla="fotos_equipo" data-grupo="catalogo"></div>
+      </div>
+    </section>
+
+    <section id="secSistema" class="panel">
+      <div class="panel-top">
+        <h2>2. Tablas independientes (1 único registro cada una)</h2>
+        <span class="sub">Un solo vendedor, sin relaciones con equipos</span>
+      </div>
+      <div class="grid-dos">
+        <div id="card-tienda" class="tabla-card" data-tabla="tienda" data-grupo="sistema"></div>
+        <div id="card-usuarios" class="tabla-card" data-tabla="usuarios" data-grupo="sistema"></div>
+      </div>
+    </section>
+
+    <section id="panelDetalle" class="panel"></section>
+
+    <section class="grid-tres">
+      <div class="card-nf">
+        <span class="b-uk" style="font-size:12px;">1FN · Valores atómicos</span>
+        <p>No hay listas ni arreglos en columnas. Cada foto es una fila en <span class="mono">fotos_equipo</span> (ilimitadas y ordenables con <span class="mono">orden</span>).</p>
+      </div>
+      <div class="card-nf">
+        <span class="b-fk" style="font-size:12px;">2FN · Dependencia total</span>
+        <p>Todas las tablas usan una llave primaria simple (<span class="mono">id</span>). No hay columnas que dependan solo de una parte de la clave.</p>
+      </div>
+      <div class="card-nf">
+        <span class="b-pk" style="font-size:12px;">3FN · Sin duplicación transitiva</span>
+        <p>El nombre del modelo vive solo en <span class="mono">modelos</span> (FK <span class="mono">modelo_id</span>). Los precios se guardan solo en USD (Bs. es cálculo visual).</p>
+      </div>
+    </section>
+
+    <p class="nota-sync">
+      Fuente de verdad: <span class="mono">docs/04-backend/modelo-de-datos.md</span> y migraciones EF Core. Si cambia cualquier tabla, columna, tipo, índice o regla, actualizar este archivo en el mismo commit.
+    </p>
+  </div>
+
+  <script>
+    (function () {
+      var TABLAS = {
+        modelos: {
+          nombre: "modelos",
+          subtitulo: "Catálogo editable de modelos de iPhone",
+          grupo: "catalogo",
+          reglas: [
+            "Los modelos iniciales se cargan por migración desde iPhone 11 en adelante (verificar lista exacta en P-18).",
+            "No se puede eliminar un modelo si tiene equipos asociados; solo se desactiva (activo = false).",
+            "Un modelo desactivado no aparece al crear nuevos equipos, pero sigue visible en los equipos antiguos."
+          ],
+          indices: ["PK (id)", "UNIQUE (nombre)"],
+          columnas: [
+            { nombre: "id", tipo: "int", clave: "PK", req: true, nota: "Identidad autoincremental" },
+            { nombre: "nombre", tipo: "varchar(40)", clave: "UK", req: true, nota: 'Ej. "iPhone 15 Pro"' },
+            { nombre: "orden", tipo: "int", req: true, nota: "Más nuevos primero en chips y selects" },
+            { nombre: "activo", tipo: "bool", req: true, nota: "Si es false, no se puede elegir al crear" }
+          ]
+        },
+        equipos: {
+          nombre: "equipos",
+          subtitulo: "Inventario real (nuevos, seminuevos y usados)",
+          grupo: "catalogo",
+          reglas: [
+            "Los equipos vendidos nunca salen en la API pública ni en el catálogo.",
+            "imei es privado: nunca se expone en endpoints públicos ni HTML.",
+            "color es texto libre (no depende del modelo): el panel usa un combobox global con sugerencias.",
+            "bateria es smallint: solo número entero sin decimales entre 0 y 100.",
+            "precio_usd siempre se almacena en USD; la conversión a Bs. es únicamente visual."
+          ],
+          indices: [
+            "PK (id)",
+            "INDEX (estado)",
+            "INDEX (modelo_id)"
+          ],
+          columnas: [
+            { nombre: "id", tipo: "uuid", clave: "PK", req: true, nota: "Se usa en la URL pública del equipo" },
+            { nombre: "modelo_id", tipo: "int", clave: "FK", req: true, nota: "→ modelos.id" },
+            { nombre: "capacidad_gb", tipo: "int", req: true, nota: "64, 128, 256, 512 o 1024 (1 TB)" },
+            { nombre: "color", tipo: "varchar(40)", req: true, nota: "Texto libre desde lista global o manual" },
+            { nombre: "precio_usd", tipo: "numeric(10,2)", req: true, nota: "> 0, siempre en USD" },
+            { nombre: "condicion", tipo: "varchar(12)", req: true, nota: "nuevo | seminuevo | usado" },
+            { nombre: "bateria", tipo: "smallint", req: true, nota: "Entero sin decimales (0–100)" },
+            { nombre: "piezas_cambiadas", tipo: "varchar(300)", req: false, nota: 'Vacío = "Ninguna"' },
+            { nombre: "descripcion", tipo: "text", req: false, nota: "Máx. 2.000 caracteres" },
+            { nombre: "estado", tipo: "varchar(12)", req: true, nota: "disponible | reservado | vendido" },
+            { nombre: "imei", tipo: "char(15)", req: false, privado: true, nota: "Privado. 15 dígitos con validación Luhn" },
+            { nombre: "creado_en", tipo: "timestamptz", req: true, nota: "Automático (UTC)" },
+            { nombre: "actualizado_en", tipo: "timestamptz", req: true, nota: "Automático (UTC)" }
+          ]
+        },
+        fotos_equipo: {
+          nombre: "fotos_equipo",
+          subtitulo: "Galería ilimitada en Cloudinary por equipo",
+          grupo: "catalogo",
+          reglas: [
+            "Sin límite de fotos por equipo.",
+            "La foto con orden = 0 es la portada del equipo en la grilla.",
+            "Borrado en cascada al eliminar el equipo.",
+            "public_id siempre inicia con manzana-shop/."
+          ],
+          indices: ["PK (id)", "FK (equipo_id) ON DELETE CASCADE"],
+          columnas: [
+            { nombre: "id", tipo: "uuid", clave: "PK", req: true, nota: "Identificador de la foto" },
+            { nombre: "equipo_id", tipo: "uuid", clave: "FK", req: true, nota: "→ equipos.id (cascada)" },
+            { nombre: "public_id", tipo: "varchar(255)", req: true, nota: "Ruta en Cloudinary (manzana-shop/...)" },
+            { nombre: "orden", tipo: "int", req: true, nota: "0 = portada, sin huecos" },
+            { nombre: "ancho", tipo: "int", req: true, nota: "Reserva espacio para evitar saltos" },
+            { nombre: "alto", tipo: "int", req: true, nota: "Reserva espacio para evitar saltos" },
+            { nombre: "creado_en", tipo: "timestamptz", req: true, nota: "Automático (UTC)" }
+          ]
+        },
+        tienda: {
+          nombre: "tienda",
+          subtitulo: "Configuración única de la tienda (id = 1)",
+          grupo: "sistema",
+          reglas: [
+            "Un único registro (id = 1) creado en la migración inicial.",
+            "Almacena los 8 colores personalizables (4 modo claro + 4 modo oscuro) en formato #RRGGBB.",
+            "tipo_cambio_bs solo es obligatorio (> 0) cuando mostrar_en_bs = true.",
+            "Si mostrar_whatsapp = false, el botón de WhatsApp desaparece sin dejar avisos."
+          ],
+          indices: ["PK (id = 1)"],
+          columnas: [
+            { nombre: "id", tipo: "int", clave: "PK", req: true, nota: "Siempre 1" },
+            { nombre: "nombre", tipo: "varchar(60)", req: true, nota: "Inicial: Manzana Shop" },
+            { nombre: "descripcion", tipo: "varchar(300)", req: false, nota: "Texto de la pestaña Tienda" },
+            { nombre: "whatsapp", tipo: "varchar(15)", req: true, nota: "Solo dígitos (ej. 59170000000)" },
+            { nombre: "logo_public_id", tipo: "varchar(255)", req: false, nota: "Null = muestra iniciales" },
+            { nombre: "mostrar_whatsapp", tipo: "bool", req: true, nota: "Inicial: true" },
+            { nombre: "mostrar_en_bs", tipo: "bool", req: true, nota: "Inicial: false (solo visual)" },
+            { nombre: "tipo_cambio_bs", tipo: "numeric(10,2)", req: false, nota: "Obligatorio > 0 si mostrar_en_bs = true" },
+            { nombre: "tema_predeterminado", tipo: "varchar(10)", req: true, nota: "sistema | claro | oscuro" },
+            { nombre: "color_header_claro", tipo: "char(7)", req: true, nota: "Inicial: #1A1A1A" },
+            { nombre: "color_fondo_claro", tipo: "char(7)", req: true, nota: "Inicial: #F9F9F9" },
+            { nombre: "color_tarjeta_claro", tipo: "char(7)", req: true, nota: "Inicial: #FFFFFF" },
+            { nombre: "color_acento_claro", tipo: "char(7)", req: true, nota: "Inicial: #111111" },
+            { nombre: "color_header_oscuro", tipo: "char(7)", req: true, nota: "Inicial: #1A1A1A" },
+            { nombre: "color_fondo_oscuro", tipo: "char(7)", req: true, nota: "Inicial: #0B0B0C" },
+            { nombre: "color_tarjeta_oscuro", tipo: "char(7)", req: true, nota: "Inicial: #1C1C1E" },
+            { nombre: "color_acento_oscuro", tipo: "char(7)", req: true, nota: "Inicial: #F5F5F7" },
+            { nombre: "actualizado_en", tipo: "timestamptz", req: true, nota: "Automático (UTC)" }
+          ]
+        },
+        usuarios: {
+          nombre: "usuarios",
+          subtitulo: "Cuenta única del vendedor (1 registro)",
+          grupo: "sistema",
+          reglas: [
+            "Un único vendedor (fuera de alcance múltiples cuentas o clientes en v1).",
+            "La contraseña nunca se guarda en texto plano (solo hash).",
+            "debe_cambiar_contrasena arranca en true y bloquea el panel hasta que cambie sus credenciales."
+          ],
+          indices: ["PK (id)", "UNIQUE (usuario)"],
+          columnas: [
+            { nombre: "id", tipo: "int", clave: "PK", req: true, nota: "Identificador" },
+            { nombre: "usuario", tipo: "varchar(100)", clave: "UK", req: true, nota: "Usuario o correo (sin distinguir mayús.)" },
+            { nombre: "hash_contrasena", tipo: "varchar(200)", req: true, privado: true, nota: "Hash seguro (nunca texto plano)" },
+            { nombre: "debe_cambiar_contrasena", tipo: "bool", req: true, nota: "Inicial: true (primer ingreso)" },
+            { nombre: "actualizado_en", tipo: "timestamptz", req: true, nota: "Automático (UTC)" }
+          ]
+        }
+      };
+
+      var tablaActiva = "equipos";
+      var filtroGrupo = "todas";
+      var resaltarPrivados = false;
+
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-tema", prefersDark ? "oscuro" : "claro");
+
+      function claseClave(k) {
+        if (k === "PK") return "b-pk";
+        if (k === "FK") return "b-fk";
+        return "b-uk";
+      }
+
+      function renderTabla(id) {
+        var t = TABLAS[id];
+        var cont = document.getElementById("card-" + id);
+        if (!cont) return;
+
+        cont.classList.toggle("seleccionada", tablaActiva === id);
+        cont.classList.toggle("atenuada", filtroGrupo !== "todas" && t.grupo !== filtroGrupo);
+
+        var filas = t.columnas.map(function (c) {
+          var clsPriv = resaltarPrivados && c.privado ? " priv" : "";
+          var badge = c.clave
+            ? '<span class="col-clave ' + claseClave(c.clave) + '">' + c.clave + "</span>"
+            : '<span class="col-clave"></span>';
+          var priv = c.privado ? '<span class="tag-priv">PRIV</span>' : "";
+          return '<div class="col-row' + clsPriv + '">' +
+            '<div class="col-izq">' + badge +
+            '<span class="col-nombre mono' + (c.req ? "" : " opt") + '">' + c.nombre + (c.req ? "" : "?") + "</span>" +
+            priv + "</div>" +
+            '<span class="col-tipo mono">' + c.tipo + "</span></div>";
+        }).join("");
+
+        cont.innerHTML = '<div class="tabla-head"><strong class="mono">' + t.nombre +
+          "</strong><span>" + t.columnas.length + " cols</span></div><div>" + filas + "</div>";
+      }
+
+      function renderDetalle() {
+        var t = TABLAS[tablaActiva];
+        var cont = document.getElementById("panelDetalle");
+        if (!cont || !t) return;
+
+        var filas = t.columnas.map(function (c) {
+          var clsPriv = resaltarPrivados && c.privado ? ' class="priv"' : "";
+          var clave = c.clave ? '<span class="' + claseClave(c.clave) + '">' + c.clave + "</span>" : "—";
+          var priv = c.privado ? ' <span class="b-priv">PRIV</span>' : "";
+          return "<tr" + clsPriv + ">" +
+            '<td class="mono nowrap"><b>' + c.nombre + "</b></td>" +
+            '<td class="mono nowrap" style="color:var(--sub);">' + c.tipo + "</td>" +
+            '<td class="nowrap">' + clave + priv + "</td>" +
+            '<td class="nowrap">' + (c.req ? "Sí" : "Opcional") + "</td>" +
+            '<td style="color:var(--sub);">' + c.nota + "</td></tr>";
+        }).join("");
+
+        cont.innerHTML =
+          '<div class="panel-top">' +
+          '<div><h2 class="mono">' + t.nombre + '</h2><p class="sub">' + t.subtitulo + "</p></div>" +
+          '<div class="indices">' + t.indices.map(function (i) { return '<span class="idx-pill mono">' + i + "</span>"; }).join("") + "</div>" +
+          "</div>" +
+          '<div class="detalle-wrap"><table><thead><tr>' +
+          "<th>Columna</th><th>Tipo</th><th>Clave</th><th>Obligatorio</th><th>Reglas / nota</th>" +
+          "</tr></thead><tbody>" + filas + "</tbody></table></div>" +
+          '<div class="reglas"><strong style="font-size:12px;">Reglas clave de esta tabla</strong><ul>' +
+          t.reglas.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ul></div>";
+      }
+
+      function renderTodo() {
+        var secCat = document.getElementById("secCatalogo");
+        var secSis = document.getElementById("secSistema");
+        if (secCat) secCat.style.display = (filtroGrupo === "sistema") ? "none" : "";
+        if (secSis) secSis.style.display = (filtroGrupo === "catalogo") ? "none" : "";
+
+        Object.keys(TABLAS).forEach(renderTabla);
+        renderDetalle();
+        var btnTema = document.getElementById("btnTema");
+        btnTema.textContent = document.documentElement.getAttribute("data-tema") === "oscuro" ? "Modo claro" : "Modo oscuro";
+      }
+
+      document.querySelectorAll("[data-tabla]").forEach(function (el) {
+        el.addEventListener("click", function () {
+          tablaActiva = el.getAttribute("data-tabla");
+          renderTodo();
+        });
+      });
+
+      document.querySelectorAll("[data-filtro]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          filtroGrupo = btn.getAttribute("data-filtro");
+          if (filtroGrupo === "sistema" && TABLAS[tablaActiva].grupo !== "sistema") {
+            tablaActiva = "tienda";
+          } else if (filtroGrupo === "catalogo" && TABLAS[tablaActiva].grupo !== "catalogo") {
+            tablaActiva = "equipos";
+          }
+          document.querySelectorAll("[data-filtro]").forEach(function (b) {
+            b.classList.toggle("activo", b === btn);
+          });
+          renderTodo();
+        });
+      });
+
+      document.getElementById("btnPrivados").addEventListener("click", function (e) {
+        resaltarPrivados = !resaltarPrivados;
+        e.currentTarget.classList.toggle("priv-on", resaltarPrivados);
+        e.currentTarget.textContent = resaltarPrivados ? "Mostrando campos privados" : "Resaltar campos privados";
+        renderTodo();
+      });
+
+      document.getElementById("btnTema").addEventListener("click", function () {
+        var actual = document.documentElement.getAttribute("data-tema");
+        document.documentElement.setAttribute("data-tema", actual === "oscuro" ? "claro" : "oscuro");
+        renderTodo();
+      });
+
+      renderTodo();
+    })();
+  </script>
+</body>
+</html>

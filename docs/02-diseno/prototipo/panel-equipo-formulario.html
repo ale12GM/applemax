@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Agregar / Editar iPhone · Panel · Manzana Shop (Prototipo)</title>
+  <link rel="stylesheet" href="compartido/estilos.css">
+  <script defer src="compartido/datos.js"></script>
+  <script defer src="compartido/ui.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var estado = ProtoDatos.cargarEstado();
+      ProtoUI.aplicarTemaYColores(estado.tienda);
+
+      var idEditar = ProtoUI.leerParametro("id");
+      var equipoExistente = idEditar ? estado.equipos.find(function (e) { return e.id === idEditar; }) : null;
+
+      var form = crearFormDesdeEquipo(equipoExistente);
+      var errores = {};
+      var listaColorAbierta = false;
+
+      function crearFormDesdeEquipo(eq) {
+        if (eq) {
+          return {
+            modo: "editar",
+            id: eq.id,
+            modeloId: eq.modeloId,
+            capacidadGb: eq.capacidadGb,
+            color: eq.color,
+            precioUsd: eq.precioUsd,
+            bateria: String(Math.round(Number(eq.bateria) || 0)),
+            condicion: eq.condicion,
+            piezasCambiadas: eq.piezasCambiadas || "",
+            descripcion: eq.descripcion || "",
+            imei: eq.imei || "",
+            fotos: Array.isArray(eq.fotos) ? eq.fotos.map(function (f) { return Object.assign({}, f); }) : []
+          };
+        }
+        var primerModelo = estado.modelos.find(function (m) { return m.activo; }) || estado.modelos[0];
+        return {
+          modo: "agregar",
+          id: null,
+          modeloId: primerModelo ? primerModelo.id : 1,
+          capacidadGb: 256,
+          color: "",
+          precioUsd: "",
+          bateria: "100",
+          condicion: "nuevo",
+          piezasCambiadas: "",
+          descripcion: "",
+          imei: "",
+          fotos: [
+            { id: "f-demo-1", etiqueta: "Foto 1", tono: "#B9B4AA" },
+            { id: "f-demo-2", etiqueta: "Foto 2", tono: "#8F8B82" }
+          ]
+        };
+      }
+
+      function renderFondoEquipos() {
+        return estado.equipos.slice(0, 4).map(function (eq) {
+          var mod = ProtoDatos.obtenerNombreModelo(estado, eq.modeloId);
+          return '<div class="fila-equipo"><div class="foto-iphone chica" style="--iphone-color:' +
+            ProtoUI.esc(ProtoDatos.obtenerColorHex(eq.color)) + ';"></div>' +
+            '<div class="fila-equipo-info"><b>' + ProtoUI.esc(mod + " · " + ProtoDatos.formatearCapacidad(eq.capacidadGb)) + "</b>" +
+            "<small>" + ProtoUI.esc(ProtoDatos.formatearPrecioUsd(eq.precioUsd)) + "</small></div></div>";
+        }).join("");
+      }
+
+      function renderHtmlFotos() {
+        if (!form.fotos.length) {
+          return '<span class="texto-pequeno">Aún no hay fotos agregadas.</span>';
+        }
+        return '<div class="lista-fotos-editor">' + form.fotos.map(function (f, idx) {
+          return '<div class="foto-item-editor' + (idx === 0 ? " portada" : "") + '">' +
+            (idx === 0 ? '<span class="etiqueta">Portada</span>' : '<span class="etiqueta suave">#' + (idx + 1) + "</span>") +
+            '<div class="foto-iphone chica" style="--iphone-color:' + ProtoUI.esc(f.tono || ProtoDatos.obtenerColorHex(form.color)) + ';"></div>' +
+            '<div class="foto-item-acciones">' +
+            '<button type="button" data-mover-foto="' + idx + '" data-dir="-1" title="Mover antes"' + (idx === 0 ? " disabled" : "") + ">←</button>" +
+            '<button type="button" data-mover-foto="' + idx + '" data-dir="1" title="Mover después"' + (idx === form.fotos.length - 1 ? " disabled" : "") + ">→</button>" +
+            '<button type="button" data-borrar-foto="' + idx + '" title="Quitar foto">✕</button>' +
+            "</div></div>";
+        }).join("") + "</div>";
+      }
+
+      /* Actualiza solo la seccion de fotos para no mover el scroll del modal */
+      function actualizarSoloFotos() {
+        var cont = document.getElementById("listaFotosContenedor");
+        if (!cont) return;
+        cont.innerHTML = renderHtmlFotos();
+        enlazarAccionesFotos();
+      }
+
+      function enlazarAccionesFotos() {
+        var cont = document.getElementById("listaFotosContenedor");
+        if (!cont) return;
+
+        cont.querySelectorAll("[data-mover-foto]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var idx = Number(btn.getAttribute("data-mover-foto"));
+            var dir = Number(btn.getAttribute("data-dir"));
+            var destino = idx + dir;
+            if (destino < 0 || destino >= form.fotos.length) return;
+            var tmp = form.fotos[idx];
+            form.fotos[idx] = form.fotos[destino];
+            form.fotos[destino] = tmp;
+            actualizarSoloFotos();
+          });
+        });
+
+        cont.querySelectorAll("[data-borrar-foto]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var idx = Number(btn.getAttribute("data-borrar-foto"));
+            form.fotos.splice(idx, 1);
+            actualizarSoloFotos();
+          });
+        });
+      }
+
+      function renderOpcionesColor(filtro) {
+        var listaEl = document.getElementById("comboboxColorLista");
+        if (!listaEl) return;
+
+        var todos = ProtoDatos.obtenerColoresSugeridos(estado);
+        var q = ProtoDatos.normalizarTexto(filtro || "");
+        var filtrados = q
+          ? todos.filter(function (c) { return ProtoDatos.normalizarTexto(c).indexOf(q) !== -1; })
+          : todos;
+
+        var html = filtrados.map(function (c) {
+          return '<button type="button" class="combobox-color-opcion" data-color-opcion="' + ProtoUI.esc(c) + '">' +
+            '<span class="combobox-color-swatch" style="background:' + ProtoUI.esc(ProtoDatos.obtenerColorHex(c)) + ';"></span>' +
+            "<span>" + ProtoUI.esc(c) + "</span></button>";
+        }).join("");
+
+        var textoManual = String(filtro || "").trim();
+        var existeExacto = todos.some(function (c) {
+          return ProtoDatos.normalizarTexto(c) === ProtoDatos.normalizarTexto(textoManual);
+        });
+        if (textoManual && !existeExacto) {
+          html += '<button type="button" class="combobox-color-opcion" data-color-opcion="' + ProtoUI.esc(textoManual) + '">' +
+            '<span class="combobox-color-swatch" style="background:' + ProtoUI.esc(ProtoDatos.obtenerColorHex(textoManual)) + ';"></span>' +
+            '<span>Usar color manual: <b>"' + ProtoUI.esc(textoManual) + '"</b></span></button>';
+        }
+
+        if (!html) {
+          html = '<div class="texto-pequeno" style="padding:8px 10px;">Escribe cualquier color para agregarlo.</div>';
+        }
+
+        listaEl.innerHTML = html;
+        listaEl.classList.toggle("oculto", !listaColorAbierta);
+
+        listaEl.querySelectorAll("[data-color-opcion]").forEach(function (btn) {
+          btn.addEventListener("mousedown", function (e) {
+            e.preventDefault();
+            var elegido = btn.getAttribute("data-color-opcion");
+            form.color = elegido;
+            var inp = document.getElementById("eqColor");
+            var sw = document.getElementById("colorPreviewSwatch");
+            if (inp) inp.value = elegido;
+            if (sw) sw.style.background = ProtoDatos.obtenerColorHex(elegido);
+            listaColorAbierta = false;
+            listaEl.classList.add("oculto");
+          });
+        });
+      }
+
+      function render() {
+        var modalPrevio = document.querySelector(".modal-caja");
+        var scrollModal = modalPrevio ? modalPrevio.scrollTop : 0;
+        var scrollVentana = window.scrollY;
+
+        var modelosParaSelect = estado.modelos
+          .filter(function (m) { return m.activo || m.id === Number(form.modeloId); })
+          .sort(function (a, b) { return a.orden - b.orden; });
+
+        var extras = '<select class="barra-proto-select" id="selectModoForm" aria-label="Alternar entre agregar y editar">' +
+          '<option value="agregar"' + (form.modo === "agregar" ? " selected" : "") + ">Modo: Agregar nuevo</option>" +
+          '<option value="editar"' + (form.modo === "editar" ? " selected" : "") + ">Modo: Editar existente</option>" +
+          "</select>";
+
+        document.getElementById("app").innerHTML =
+          ProtoUI.renderBarraProto("panel-equipo-formulario.html", extras) +
+          ProtoUI.renderEncabezadoPanel(estado.tienda, "equipos") +
+          '<main class="contenedor" aria-hidden="true">' +
+          '<section class="panel"><div class="cabecera-panel"><h2 class="mt-0 mb-0">Equipos</h2></div>' +
+          renderFondoEquipos() + "</section></main>" +
+          '<div class="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="tituloModalEquipo">' +
+          '<div class="modal-caja">' +
+          '<div class="modal-cabecera">' +
+          '<h2 id="tituloModalEquipo">' + (form.modo === "editar" ? "Editar iPhone" : "Agregar iPhone") + "</h2>" +
+          '<a href="panel-equipos.html" class="btn-icono" aria-label="Cerrar modal">' + ProtoUI.icono("cerrar", 20) + "</a>" +
+          "</div>" +
+          '<form id="formEquipo" class="formulario" novalidate>' +
+          '<div class="campo">' +
+          '<label for="eqModelo">Modelo</label>' +
+          '<select id="eqModelo">' +
+          modelosParaSelect.map(function (m) {
+            return '<option value="' + m.id + '"' + (Number(form.modeloId) === m.id ? " selected" : "") + ">" +
+              ProtoUI.esc(m.nombre + (!m.activo ? " (inactivo)" : "")) + "</option>";
+          }).join("") +
+          "</select></div>" +
+          '<div class="fila-dos">' +
+          '<div class="campo"><label for="eqCapacidad">Capacidad</label><select id="eqCapacidad">' +
+          ProtoDatos.CAPACIDADES_OPCIONES.map(function (c) {
+            return '<option value="' + c + '"' + (Number(form.capacidadGb) === c ? " selected" : "") + ">" +
+              ProtoUI.esc(ProtoDatos.formatearCapacidad(c)) + "</option>";
+          }).join("") + "</select></div>" +
+          '<div class="campo"><label for="eqColor">Color</label>' +
+          '<div class="combobox-color" id="comboboxColor">' +
+          '<div class="combobox-color-control">' +
+          '<span class="combobox-color-swatch" id="colorPreviewSwatch" style="background:' + ProtoUI.esc(ProtoDatos.obtenerColorHex(form.color)) + ';"></span>' +
+          '<input id="eqColor" type="text" autocomplete="off" maxlength="40" value="' + ProtoUI.esc(form.color) + '" placeholder="Elegir o escribir color">' +
+          '<button type="button" class="combobox-color-toggle" id="btnToggleColores" aria-label="Mostrar todos los colores">▾</button>' +
+          "</div>" +
+          '<div class="combobox-color-lista oculto" id="comboboxColorLista" role="listbox" aria-label="Colores disponibles"></div>' +
+          "</div>" +
+          '<span class="ayuda">Lista global de colores (sirve para cualquier modelo).</span>' +
+          (errores.color ? '<span class="error-campo">' + ProtoUI.esc(errores.color) + "</span>" : "") +
+          "</div></div>" +
+          '<div class="fila-dos">' +
+          '<div class="campo"><label for="eqPrecio">Precio (USD)</label>' +
+          '<input id="eqPrecio" type="number" min="1" step="0.01" value="' + ProtoUI.esc(form.precioUsd) + '" placeholder="Ej. 850">' +
+          (errores.precioUsd ? '<span class="error-campo">' + ProtoUI.esc(errores.precioUsd) + "</span>" : "") +
+          "</div>" +
+          '<div class="campo"><label for="eqBateria">Batería (%)</label>' +
+          '<input id="eqBateria" type="number" min="0" max="100" step="1" inputmode="numeric" pattern="[0-9]*" value="' + ProtoUI.esc(form.bateria) + '" placeholder="Ej. 92">' +
+          '<span class="ayuda">Solo número entero (0 a 100).</span>' +
+          (errores.bateria ? '<span class="error-campo">' + ProtoUI.esc(errores.bateria) + "</span>" : "") +
+          "</div></div>" +
+          '<div class="campo"><label for="eqCondicion">Condición</label><select id="eqCondicion">' +
+          ProtoDatos.CONDICIONES_OPCIONES.map(function (c) {
+            return '<option value="' + c.valor + '"' + (form.condicion === c.valor ? " selected" : "") + ">" +
+              ProtoUI.esc(c.etiqueta) + "</option>";
+          }).join("") + "</select></div>" +
+          '<div class="campo"><label for="eqPiezas">Piezas cambiadas</label>' +
+          '<input id="eqPiezas" type="text" maxlength="300" value="' + ProtoUI.esc(form.piezasCambiadas) + '" placeholder="Vacío = Ninguna. Ej. Batería nueva"></div>' +
+          '<div class="campo"><label for="eqDesc">Descripción</label>' +
+          '<textarea id="eqDesc" maxlength="2000" placeholder="Estado estético, accesorios incluidos, garantía...">' + ProtoUI.esc(form.descripcion) + "</textarea></div>" +
+          '<div class="campo"><label for="eqImei">IMEI (opcional, privado)</label>' +
+          '<input id="eqImei" type="text" inputmode="numeric" maxlength="15" value="' + ProtoUI.esc(form.imei) + '" placeholder="15 dígitos">' +
+          '<span class="ayuda">Nunca aparece en el catálogo público.</span>' +
+          (errores.imei ? '<span class="error-campo">' + ProtoUI.esc(errores.imei) + "</span>" : "") +
+          "</div>" +
+          '<div class="campo">' +
+          '<span class="etiqueta-campo">Fotos (la primera es la portada)</span>' +
+          '<div class="zona-fotos">' +
+          '<span>Arrastra fotos aquí o tócalas para elegirlas (sin límite, incluye HEIC).</span>' +
+          '<button type="button" class="btn secundario" id="btnAgregarFotoDemo">+ Simular subida de foto</button>' +
+          '<div id="listaFotosContenedor" style="width:100%;">' + renderHtmlFotos() + "</div>" +
+          "</div></div>" +
+          '<div class="fila-dos">' +
+          '<a href="panel-equipos.html" class="btn secundario">Cancelar</a>' +
+          '<button type="submit" class="btn">Guardar</button>' +
+          "</div>" +
+          "</form></div></div>";
+
+        var modalNuevo = document.querySelector(".modal-caja");
+        if (modalNuevo && scrollModal > 0) modalNuevo.scrollTop = scrollModal;
+        window.scrollTo(0, scrollVentana);
+
+        ProtoUI.enlazarBarraProto("panel-equipo-formulario.html");
+
+        function sincronizarInputs() {
+          form.modeloId = Number(document.getElementById("eqModelo").value);
+          form.capacidadGb = Number(document.getElementById("eqCapacidad").value);
+          form.color = document.getElementById("eqColor").value;
+          form.precioUsd = document.getElementById("eqPrecio").value;
+          form.bateria = document.getElementById("eqBateria").value;
+          form.condicion = document.getElementById("eqCondicion").value;
+          form.piezasCambiadas = document.getElementById("eqPiezas").value;
+          form.descripcion = document.getElementById("eqDesc").value;
+          form.imei = document.getElementById("eqImei").value;
+        }
+
+        /* Combobox global de colores (buscar, elegir o manual) */
+        var inputColor = document.getElementById("eqColor");
+        var btnToggleColores = document.getElementById("btnToggleColores");
+        var swColor = document.getElementById("colorPreviewSwatch");
+
+        inputColor.addEventListener("focus", function () {
+          listaColorAbierta = true;
+          renderOpcionesColor(inputColor.value);
+        });
+        inputColor.addEventListener("input", function () {
+          form.color = inputColor.value;
+          if (swColor) swColor.style.background = ProtoDatos.obtenerColorHex(inputColor.value);
+          listaColorAbierta = true;
+          renderOpcionesColor(inputColor.value);
+        });
+        inputColor.addEventListener("blur", function () {
+          setTimeout(function () {
+            listaColorAbierta = false;
+            var l = document.getElementById("comboboxColorLista");
+            if (l) l.classList.add("oculto");
+          }, 120);
+        });
+        btnToggleColores.addEventListener("click", function () {
+          listaColorAbierta = !listaColorAbierta;
+          if (listaColorAbierta) {
+            renderOpcionesColor("");
+            inputColor.focus();
+          } else {
+            var l = document.getElementById("comboboxColorLista");
+            if (l) l.classList.add("oculto");
+          }
+        });
+
+        /* Bateria estrictamente entera sin decimales */
+        var inputBateria = document.getElementById("eqBateria");
+        inputBateria.addEventListener("keydown", function (e) {
+          if (e.key === "." || e.key === "," || e.key === "-" || e.key === "+" || e.key === "e" || e.key === "E") {
+            e.preventDefault();
+          }
+        });
+        inputBateria.addEventListener("input", function () {
+          var soloDigitos = inputBateria.value.replace(/\D/g, "");
+          if (inputBateria.value !== soloDigitos) {
+            inputBateria.value = soloDigitos;
+          }
+          form.bateria = soloDigitos;
+        });
+
+        document.getElementById("selectModoForm").addEventListener("change", function (e) {
+          errores = {};
+          if (e.target.value === "editar") {
+            form = crearFormDesdeEquipo(equipoExistente || estado.equipos[0]);
+          } else {
+            form = crearFormDesdeEquipo(null);
+          }
+          render();
+          var m = document.querySelector(".modal-caja");
+          if (m) m.scrollTop = 0;
+        });
+
+        /* Subida / orden / borrado de fotos SIN subir el scroll del modal */
+        document.getElementById("btnAgregarFotoDemo").addEventListener("click", function () {
+          var colorActual = document.getElementById("eqColor").value;
+          form.fotos.push({
+            id: "f-" + Date.now(),
+            etiqueta: "Foto " + (form.fotos.length + 1),
+            tono: ProtoDatos.obtenerColorHex(colorActual)
+          });
+          actualizarSoloFotos();
+          ProtoUI.mostrarAviso("Foto agregada.");
+        });
+
+        enlazarAccionesFotos();
+
+        document.getElementById("formEquipo").addEventListener("submit", function (e) {
+          e.preventDefault();
+          sincronizarInputs();
+          errores = {};
+
+          var precio = Number(form.precioUsd);
+          var bateriaTexto = String(form.bateria).trim();
+          var bateria = Number(bateriaTexto);
+          var colorLimpio = form.color.trim();
+          var imeiLimpio = form.imei.replace(/\s+/g, "");
+
+          if (!colorLimpio) errores.color = "El color es obligatorio.";
+          if (!(precio > 0)) errores.precioUsd = "El precio debe ser mayor que 0.";
+          if (!/^\d+$/.test(bateriaTexto) || bateria < 0 || bateria > 100) {
+            errores.bateria = "La batería debe ser un número entero entre 0 y 100.";
+          }
+
+          var valImei = ProtoDatos.validarImeiLuhn(imeiLimpio);
+          if (!valImei.valido) errores.imei = valImei.mensaje;
+
+          if (Object.keys(errores).length) {
+            render();
+            return;
+          }
+
+          var payload = {
+            modeloId: form.modeloId,
+            capacidadGb: form.capacidadGb,
+            color: colorLimpio,
+            precioUsd: precio,
+            condicion: form.condicion,
+            bateria: bateria,
+            piezasCambiadas: form.piezasCambiadas.trim(),
+            descripcion: form.descripcion.trim(),
+            imei: imeiLimpio,
+            fotos: form.fotos
+          };
+
+          if (form.modo === "editar" && form.id) {
+            var existente = estado.equipos.find(function (eq) { return eq.id === form.id; });
+            if (existente) Object.assign(existente, payload);
+          } else {
+            estado.equipos.unshift(Object.assign({
+              id: "eq-" + Date.now(),
+              estado: "disponible",
+              creadoEn: new Date().toISOString()
+            }, payload));
+          }
+
+          ProtoDatos.guardarEstado(estado);
+          ProtoUI.mostrarAviso("Cambios guardados");
+          setTimeout(function () {
+            window.location.href = "panel-equipos.html";
+          }, 700);
+        });
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>

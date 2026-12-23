@@ -1,6 +1,6 @@
 # Sistema visual
 
-> Última actualización: 2026-12-10
+> Última actualización: 2026-12-22
 >
 > Fuentes: Figma del dueño (vía [contexto-original-v5.md](../00-fuente/contexto-original-v5.md) §5) y [prototipo HTML](prototipo/prototipo.html), con los ajustes aprobados el 2026-12-10.
 
@@ -38,7 +38,7 @@
 - El vendedor define **4 colores por modo**: header, fondo, tarjetas y acento. **8 en total.**
 - Cada modo tiene su botón **Restablecer predeterminados**, que vuelve a la paleta de la tabla anterior.
 - Si el vendedor no tocó un color, se usa el predeterminado.
-- Los **derivados** (texto, texto secundario, bordes, píldora) se usan tal cual mientras el color de tarjeta y fondo sean los predeterminados. Si el vendedor cambia tarjetas o fondo, se **calculan automáticamente** a partir de ellos. ⚠️ La fórmula exacta está pendiente: [P-12](../07-pendientes/pendientes.md#p-12).
+- Los **derivados** (texto, texto secundario, bordes, píldora) se usan tal cual mientras el color de tarjeta y fondo sean los predeterminados. Si el vendedor cambia tarjetas o fondo, se **calculan automáticamente**: texto principal con la regla de luminancia WCAG (`> 0.4 → #111111 / #FFFFFF`), texto secundario mezclando texto con tarjeta al **55–68 %**, y borde/píldora al **10–15 %** (cierre de `P-12`).
 
 ### 2.3 Texto automático sobre colores elegidos
 
@@ -96,9 +96,9 @@ SF Pro **no** se incluye en el sitio por su licencia.
 | `--sombra-tarjeta-1` | `0 2px 6px rgba(0,0,0,.04)` | `0 2px 6px rgba(0,0,0,.40)` |
 | `--sombra-tarjeta-2` | `0 12px 30px rgba(0,0,0,.06)` | `0 12px 30px rgba(0,0,0,.45)` |
 | `--sombra-pildora` | `0 2px 8px rgba(0,0,0,.08)` | `0 2px 8px rgba(0,0,0,.50)` |
-| `--sombra-modal` ⚠️ provisional | `0 20px 50px rgba(0,0,0,.15)` | `0 20px 50px rgba(0,0,0,.50)` |
+| `--sombra-modal` | `0 20px 50px rgba(0,0,0,.15)` | `0 20px 50px rgba(0,0,0,.50)` |
 
-Las tarjetas usan las dos sombras juntas. La sombra de modal es provisional hasta tener el diseño en Figma: [P-02](../07-pendientes/pendientes.md#p-02).
+Las tarjetas usan las dos sombras juntas. La sombra de modal fue confirmada según el prototipo (cierre de `P-02`).
 
 ## 6. Espaciado y medidas
 

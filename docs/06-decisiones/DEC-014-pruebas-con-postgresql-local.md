@@ -1,6 +1,6 @@
 # DEC-014 — Pruebas de integración con PostgreSQL local
 
-- **Estado:** Aceptada (migración a Testcontainers ⚠️ [P-05](../07-pendientes/pendientes.md#p-05))
+- **Estado:** Aceptada ([P-05](../07-pendientes/pendientes.md#p-05) cerrado: se mantiene PostgreSQL local sin Docker)
 - **Fecha:** 2026-12-10
 - **Aprobada por:** dueño, 2026-12-10
 

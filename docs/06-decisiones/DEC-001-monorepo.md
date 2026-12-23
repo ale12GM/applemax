@@ -8,12 +8,12 @@
 El proyecto tiene frontend (Next.js) y backend (.NET) que comparten contratos y evolucionan juntos. Lo mantiene una sola persona.
 
 ## Decisión
-Un único repositorio con `frontend/`, `backend/`, `contratos/` y `docs/`. Vercel usa `frontend` como Root Directory y Railway usa `backend` con su Dockerfile.
+Un único repositorio con `frontend/`, `backend/`, `contratos/` y `docs/`. Vercel usa `frontend` como Root Directory y Render usa `backend` con su Dockerfile ([DEC-022](DEC-022-render-backend.md)).
 
 ## Razón / detalle
 - Un cambio de DTO, sus tipos generados y su documentación viajan **en el mismo commit**: imposible desincronizarlos entre repositorios.
 - Un solo lugar para documentación, issues e historial.
-- Vercel y Railway soportan subcarpetas sin configuración especial.
+- Vercel y Render soportan subcarpetas sin configuración especial.
 
 ## Alternativas descartadas
 - **Dos repositorios** (frontend y backend): duplica gestión y obliga a publicar paquetes de contratos o copiarlos a mano.

@@ -27,7 +27,7 @@ Se aprueba el diseño técnico base en 11 bloques:
 - Separar `*PublicoDto` y `*PanelDto` garantiza por compilación que `imei` y `codigoInterno` nunca se filtren.
 - `PasswordHasher` viene integrado en ASP.NET Core sin dependencias externas.
 - Validar Luhn evita errores de tipeo al registrar un IMEI real.
-- Revalidar cada 60 s equilibra frescura del catálogo y consumo mínimo en Vercel/Railway.
+- Revalidar cada 60 s equilibra frescura del catálogo y consumo mínimo en Vercel/Render.
 - Lucide coincide con el estilo de trazo lineal (1,8 px) del prototipo.
 - GitHub Actions evita fusionar cambios con contratos desactualizados o pruebas rotas.
 
@@ -38,4 +38,4 @@ Se aprueba el diseño técnico base en 11 bloques:
 
 ## Consecuencias
 - Queda cerrado el pendiente `P-17` y despejada la definición técnica para la Fase 1 (`feature/estructura-base`).
-- Siguen abiertos los pendientes independientes (`P-01` a `P-16`, `P-18`, `P-19`), que no fueron parte de esta aprobación.
+- Al aprobarse `DEC-019` seguían abiertos `P-01` a `P-16`, `P-18` y `P-19`; posteriormente fueron cerrados y actualmente solo queda abierto `P-03` (ver [pendientes.md](../07-pendientes/pendientes.md)).

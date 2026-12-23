@@ -5,7 +5,7 @@
 - **Aprobada por:** dueño (contexto v5)
 
 ## Contexto
-El frontend (Vercel) y la API (Railway) viven en dominios distintos. Llamar a la API desde el navegador implicaría CORS y cookies de terceros, que Safari bloquea.
+El frontend (Vercel) y la API (Render) viven en dominios distintos. Llamar a la API desde el navegador implicaría CORS y cookies de terceros, que Safari bloquea.
 
 ## Decisión
 El navegador llama siempre a `/backend/...` en el dominio de Vercel; un **rewrite** de Next.js lo reenvía a la API. La cookie de sesión queda en el dominio de Vercel.

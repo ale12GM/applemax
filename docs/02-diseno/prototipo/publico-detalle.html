@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Detalle del equipo · Manzana Shop (Prototipo)</title>
+  <link rel="stylesheet" href="compartido/estilos.css">
+  <script defer src="compartido/datos.js"></script>
+  <script defer src="compartido/ui.js"></script>
+</head>
+<body class="con-barra-inferior">
+  <div id="app"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var estado = ProtoDatos.cargarEstado();
+      ProtoUI.aplicarTemaYColores(estado.tienda);
+
+      var equiposPublicos = ProtoDatos.obtenerEquiposPublicos(estado);
+      var idParam = ProtoUI.leerParametro("id");
+      var equipo = idParam
+        ? ProtoDatos.obtenerEquipoPublicoPorId(estado, idParam)
+        : (equiposPublicos[0] || null);
+
+      if (idParam && !equipo) {
+        window.location.replace("publico-detalle-no-disponible.html");
+        return;
+      }
+
+      var indiceFoto = 0;
+
+      function render() {
+        var extras = '<select class="barra-proto-select" id="selectEquipoDemo" aria-label="Cambiar equipo mostrado">' +
+          equiposPublicos.map(function (eq) {
+            return '<option value="' + ProtoUI.esc(eq.id) + '"' + (equipo && eq.id === equipo.id ? " selected" : "") + ">" +
+              ProtoUI.esc(eq.modelo + " · " + ProtoDatos.formatearCapacidad(eq.capacidadGb) +
+              (eq.estado === "reservado" ? " (Reservado)" : "")) + "</option>";
+          }).join("") +
+          '<option value="__404__">Simular vendido / no disponible (404)</option>' +
+          "</select>";
+
+        if (!equipo) {
+          window.location.replace("publico-detalle-no-disponible.html");
+          return;
+        }
+
+        var fotos = equipo.fotos.length
+          ? equipo.fotos
+          : [{ id: "f-default", etiqueta: "Portada", tono: ProtoDatos.obtenerColorHex(equipo.color) }];
+        if (indiceFoto >= fotos.length) indiceFoto = 0;
+        var fotoActiva = fotos[indiceFoto];
+
+        var spec = function (clave, valor) {
+          return '<div class="fila-spec"><span>' + ProtoUI.esc(clave) + "</span><span><b>" + ProtoUI.esc(valor) + "</b></span></div>";
+        };
+
+        var botonWhatsapp = estado.tienda.mostrarWhatsapp
+          ? '<button type="button" class="btn whatsapp ancho-completo" id="btnWhatsappEquipo">' +
+            ProtoUI.icono("whatsapp", 18) + " Consultar por WhatsApp</button>"
+          : "";
+
+        var textoPiezas = equipo.piezasCambiadas && equipo.piezasCambiadas.trim()
+          ? equipo.piezasCambiadas
+          : "Ninguna";
+
+        document.getElementById("app").innerHTML =
+          ProtoUI.renderBarraProto("publico-detalle.html", extras) +
+          ProtoUI.renderEncabezadoPublico(estado.tienda, "inicio") +
+          '<main class="contenedor">' +
+          '<a href="publico-inicio.html" class="btn secundario mb-16">← Volver al catálogo</a>' +
+          '<div class="detalle-layout">' +
+          "<div>" +
+          '<div class="galeria-principal">' +
+          (equipo.estado === "reservado" ? '<span class="etiqueta posicion-tarjeta">Reservado</span>' : "") +
+          '<div class="foto-iphone grande" style="--iphone-color:' + ProtoUI.esc(fotoActiva.tono || ProtoDatos.obtenerColorHex(equipo.color)) + ';" role="img" aria-label="' + ProtoUI.esc(equipo.modelo + " " + fotoActiva.etiqueta) + '"></div>' +
+          '<span class="galeria-etiqueta-vista">' + ProtoUI.esc((indiceFoto + 1) + "/" + fotos.length + " · " + fotoActiva.etiqueta) + "</span>" +
+          "</div>" +
+          '<div class="galeria-miniaturas" role="list" aria-label="Fotos del equipo">' +
+          fotos.map(function (f, idx) {
+            return '<button type="button" class="miniatura-btn' + (idx === indiceFoto ? " activa" : "") + '" data-foto-idx="' + idx + '">' +
+              ProtoUI.esc(idx + 1) + "</button>";
+          }).join("") +
+          "</div>" +
+          "</div>" +
+          '<section class="panel mb-0">' +
+          (equipo.estado === "reservado" ? '<div class="mb-12"><span class="etiqueta">Reservado</span></div>' : "") +
+          '<h2 class="mt-0 mb-0" style="font-size:22px;">' + ProtoUI.esc(equipo.modelo + " · " + ProtoDatos.formatearCapacidad(equipo.capacidadGb)) + "</h2>" +
+          '<p class="precio-detalle">' + ProtoUI.esc(ProtoDatos.formatearPrecio(equipo.precioUsd, estado.tienda)) + "</p>" +
+          (estado.tienda.mostrarEnBs
+            ? '<p class="texto-pequeno mt-0 mb-12">Precio referencial en Bolivianos (1 USD = ' + ProtoUI.esc(estado.tienda.tipoCambioBs) + " Bs.)</p>"
+            : '<div class="mb-12"></div>') +
+          spec("Condición", ProtoDatos.etiquetaCondicion(equipo.condicion)) +
+          spec("Batería", equipo.bateria + " %") +
+          spec("Capacidad", ProtoDatos.formatearCapacidad(equipo.capacidadGb)) +
+          spec("Color", equipo.color) +
+          spec("Piezas cambiadas", textoPiezas) +
+          (equipo.descripcion ? '<p class="texto-secundario" style="margin:14px 0 16px;">' + ProtoUI.esc(equipo.descripcion) + "</p>" : '<div style="height:16px;"></div>') +
+          botonWhatsapp +
+          "</section>" +
+          "</div>" +
+          "</main>" +
+          ProtoUI.renderBarraInferior("inicio");
+
+        ProtoUI.enlazarBarraProto("publico-detalle.html");
+
+        var sel = document.getElementById("selectEquipoDemo");
+        if (sel) {
+          sel.addEventListener("change", function () {
+            if (sel.value === "__404__") {
+              window.location.href = "publico-detalle-no-disponible.html";
+            } else {
+              equipo = ProtoDatos.obtenerEquipoPublicoPorId(estado, sel.value);
+              indiceFoto = 0;
+              render();
+            }
+          });
+        }
+
+        document.querySelectorAll("[data-foto-idx]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            indiceFoto = Number(btn.getAttribute("data-foto-idx")) || 0;
+            render();
+          });
+        });
+
+        var btnWa = document.getElementById("btnWhatsappEquipo");
+        if (btnWa) {
+          btnWa.addEventListener("click", function () {
+            var msg = ProtoDatos.construirMensajeWhatsappEquipo(equipo, estado.tienda);
+            ProtoUI.mostrarAviso('WhatsApp: "' + msg + '"');
+          });
+        }
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>

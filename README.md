@@ -2,7 +2,7 @@
 
 Catálogo web de iPhones nuevos y usados para la tienda **Manzana Shop**. Un único vendedor administra los equipos desde un panel privado y comparte un catálogo público por link. La venta se cierra por **WhatsApp** (no hay carrito ni pagos en línea).
 
-> Última actualización: 2026-12-10
+> Última actualización: 2026-12-22
 
 ## Estado del proyecto
 
@@ -13,7 +13,7 @@ Catálogo web de iPhones nuevos y usados para la tienda **Manzana Shop**. Un ún
 | Capa | Tecnología |
 |---|---|
 | Frontend | Next.js 16 + React 19 + TypeScript + Tailwind CSS 4 (hosting: Vercel) |
-| Backend | .NET 10 (C# 14), ASP.NET Core minimal APIs, EF Core 10 + Npgsql (hosting: Railway, Docker) |
+| Backend | .NET 10 (C# 14), ASP.NET Core minimal APIs, EF Core 10 + Npgsql (hosting: Render, Docker) |
 | Base de datos | PostgreSQL 17 |
 | Imágenes | Cloudinary (subida firmada desde el navegador) |
 | Contratos | OpenAPI generado por el backend → tipos TypeScript con openapi-typescript |

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cambio obligatorio · Panel · Manzana Shop (Prototipo)</title>
+  <link rel="stylesheet" href="compartido/estilos.css">
+  <script defer src="compartido/datos.js"></script>
+  <script defer src="compartido/ui.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var estado = ProtoDatos.cargarEstado();
+      ProtoUI.aplicarTemaYColores(estado.tienda);
+
+      var errores = {};
+      var usuarioNuevo = "";
+
+      function render() {
+        document.getElementById("app").innerHTML =
+          ProtoUI.renderBarraProto("panel-cambiar-credenciales.html") +
+          ProtoUI.renderEncabezadoPanel(estado.tienda, "", { ocultarChips: true }) +
+          '<main class="contenedor-estrecho">' +
+          '<section class="panel formulario" style="padding:24px;">' +
+          '<h2 class="mt-0 mb-0" style="font-size:20px;">Cambiar usuario y contraseña</h2>' +
+          '<div class="alerta advertencia">' +
+          ProtoUI.icono("alerta", 18) +
+          "<span>Por seguridad, cambia tu usuario y contraseña antes de continuar.</span>" +
+          "</div>" +
+          '<form id="formPrimerIngreso" class="formulario" novalidate>' +
+          '<div class="campo">' +
+          '<label for="ccUsuario">Usuario nuevo</label>' +
+          '<input id="ccUsuario" type="text" value="' + ProtoUI.esc(usuarioNuevo) + '" placeholder="Ej. dueño@manzanashop.com">' +
+          (errores.usuario ? '<span class="error-campo">' + ProtoUI.esc(errores.usuario) + "</span>" : "") +
+          "</div>" +
+          '<div class="campo">' +
+          '<label for="ccPass">Contraseña nueva</label>' +
+          '<input id="ccPass" type="password" placeholder="Mínimo 10 caracteres">' +
+          (errores.pass ? '<span class="error-campo">' + ProtoUI.esc(errores.pass) + "</span>" : "") +
+          "</div>" +
+          '<div class="campo">' +
+          '<label for="ccRepetir">Repetir contraseña</label>' +
+          '<input id="ccRepetir" type="password" placeholder="Repite la nueva contraseña">' +
+          (errores.repetir ? '<span class="error-campo">' + ProtoUI.esc(errores.repetir) + "</span>" : "") +
+          "</div>" +
+          '<button type="submit" class="btn ancho-completo">Guardar y continuar</button>' +
+          "</form>" +
+          '<p class="texto-pequeno mb-0">Mientras no completes este paso, no podrás acceder al resto del panel.</p>' +
+          "</section>" +
+          "</main>";
+
+        ProtoUI.enlazarBarraProto("panel-cambiar-credenciales.html");
+
+        document.getElementById("formPrimerIngreso").addEventListener("submit", function (e) {
+          e.preventDefault();
+          errores = {};
+          usuarioNuevo = document.getElementById("ccUsuario").value.trim();
+          var pass = document.getElementById("ccPass").value;
+          var repetir = document.getElementById("ccRepetir").value;
+
+          if (!usuarioNuevo) {
+            errores.usuario = "Ingresa un usuario o correo nuevo.";
+          }
+          if (pass.length < 10) {
+            errores.pass = "La contraseña debe tener al menos 10 caracteres.";
+          }
+          if (pass !== repetir) {
+            errores.repetir = "Las contraseñas no coinciden.";
+          }
+
+          if (Object.keys(errores).length) {
+            render();
+            return;
+          }
+
+          estado.usuario.usuario = usuarioNuevo;
+          estado.usuario.debeCambiarContrasena = false;
+          ProtoDatos.guardarEstado(estado);
+          ProtoUI.mostrarAviso("Cambios guardados");
+          setTimeout(function () {
+            window.location.href = "panel-equipos.html";
+          }, 700);
+        });
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>

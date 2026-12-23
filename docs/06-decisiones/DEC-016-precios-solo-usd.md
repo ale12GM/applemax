@@ -1,6 +1,6 @@
 # DEC-016 — Precios solo en USD
 
-- **Estado:** Aceptada
+- **Estado:** Reemplazada por [DEC-020](DEC-020-personalizacion-moneda-whatsapp-filtros.md)
 - **Fecha:** 2026-12-09
 - **Aprobada por:** dueño (contexto v5)
 

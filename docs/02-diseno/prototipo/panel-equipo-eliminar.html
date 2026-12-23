@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Eliminar equipo · Panel · Manzana Shop (Prototipo)</title>
+  <link rel="stylesheet" href="compartido/estilos.css">
+  <script defer src="compartido/datos.js"></script>
+  <script defer src="compartido/ui.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var estado = ProtoDatos.cargarEstado();
+      ProtoUI.aplicarTemaYColores(estado.tienda);
+
+      var idParam = ProtoUI.leerParametro("id");
+      var equipo = (idParam && estado.equipos.find(function (e) { return e.id === idParam; })) || estado.equipos[0] || null;
+      var modeloNombre = equipo ? ProtoDatos.obtenerNombreModelo(estado, equipo.modeloId) : "iPhone";
+
+      document.getElementById("app").innerHTML =
+        ProtoUI.renderBarraProto("panel-equipo-eliminar.html") +
+        ProtoUI.renderEncabezadoPanel(estado.tienda, "equipos") +
+        '<main class="contenedor" aria-hidden="true">' +
+        '<section class="panel"><h2 class="mt-0 mb-0">Equipos</h2><p class="texto-pequeno mb-0">Vista de fondo con el modal de confirmación abierto.</p></section>' +
+        "</main>" +
+        '<div class="modal-fondo" role="alertdialog" aria-modal="true" aria-labelledby="tituloEliminar">' +
+        '<div class="modal-caja">' +
+        '<div class="modal-cabecera">' +
+        '<h2 id="tituloEliminar">¿Eliminar este iPhone? No se puede deshacer.</h2>' +
+        "</div>" +
+        (equipo
+          ? '<div class="alerta mb-16">' +
+            '<div class="foto-iphone chica" style="--iphone-color:' + ProtoUI.esc(ProtoDatos.obtenerColorHex(equipo.color)) + ';"></div>' +
+            '<div><b>' + ProtoUI.esc(modeloNombre + " · " + ProtoDatos.formatearCapacidad(equipo.capacidadGb)) + "</b>" +
+            '<div class="texto-pequeno">' + ProtoUI.esc(ProtoDatos.formatearPrecioUsd(equipo.precioUsd)) +
+            " · " + ProtoUI.esc(equipo.color) +
+            " · " + ProtoUI.esc(equipo.fotos.length) + " foto(s)</div></div></div>"
+          : "") +
+        '<p class="texto-pequeno mt-0 mb-16">El equipo y sus fotos en Cloudinary se eliminarán de forma definitiva.</p>' +
+        '<div class="fila-dos">' +
+        '<a href="panel-equipos.html" class="btn secundario">Cancelar</a>' +
+        '<button type="button" class="btn peligro" id="btnConfirmarEliminar">Eliminar</button>' +
+        "</div>" +
+        "</div></div>";
+
+      ProtoUI.enlazarBarraProto("panel-equipo-eliminar.html");
+
+      document.getElementById("btnConfirmarEliminar").addEventListener("click", function () {
+        if (equipo) {
+          estado.equipos = estado.equipos.filter(function (e) { return e.id !== equipo.id; });
+          ProtoDatos.guardarEstado(estado);
+        }
+        ProtoUI.mostrarAviso("Equipo eliminado (demostración).");
+        setTimeout(function () {
+          window.location.href = "panel-equipos.html";
+        }, 700);
+      });
+    });
+  </script>
+</body>
+</html>

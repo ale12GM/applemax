@@ -1,6 +1,6 @@
 # Componentes
 
-> Última actualización: 2026-12-10
+> Última actualización: 2026-12-22
 >
 > Valores visuales en [sistema-visual.md](sistema-visual.md). Nombres de componente en español (PascalCase).
 
@@ -15,7 +15,7 @@
 ## PildoraPrecio
 
 - Ancho completo, radio `9999px`, fondo `--color-pildora`, borde 1 px `--color-borde`, sombra `--sombra-pildora`, padding vertical 8 px.
-- Texto: `{precio} USD`, 13 px/700.
+- Texto: `{precio} USD`, o `Bs. {precio}` si la tienda tiene activada la visualización en Bolivianos (calculado como `precioUsd * tipoCambioBs`, redondeado al entero). 13 px/700.
 
 ## Etiqueta
 
@@ -55,10 +55,12 @@
 
 Altura mínima 44 px, radio 12 px, padding 0 18 px, peso 700.
 
-## CampoFormulario (input, select, textarea)
+## CampoFormulario (input, select, combobox, switch, textarea)
 
 - Altura mínima 44 px, radio 10 px, borde `--color-borde`, fondo `--color-tarjeta`.
 - Etiqueta encima, 12 px, `--color-texto-pequeno`.
+- Combobox / lista desplegable con búsqueda o selección de lista (ej. selector de modelo en Buscar).
+- Interruptores (`switch`) con etiqueta clara y zona táctil mínima de 44 × 44 px (ej. activar botón de WhatsApp y precios en Bs. en Mi tienda).
 - Textarea: mínimo 80 px de alto.
 - Mensajes de error debajo del campo, en español.
 
@@ -68,13 +70,13 @@ Igual que la tarjeta pero con padding 16 px y separación inferior 16 px. Se usa
 
 ## FilaEquipo (panel)
 
-- Miniatura, `modelo · capacidad · precio`, código interno (o "Sin código"), selector de estado, botones Editar y Eliminar.
+- Miniatura, `modelo · capacidad · precio`, batería y color, selector de estado, botones Editar y Eliminar.
 - **Vendido:** opacidad 0,55, fondo gris translúcido y etiqueta "Vendido".
 
 ## Modal
 
 - Fondo de página `rgba(0,0,0,.5)`. Caja: fondo `--color-tarjeta`, radio 16 px, padding 20 px, ancho máximo 440 px, alto máximo 90 % con desplazamiento.
-- Sombra `--sombra-modal` ⚠️ provisional ([P-02](../07-pendientes/pendientes.md#p-02)).
+- Sombra `--sombra-modal` (confirmada según prototipo, cierre de `P-02`).
 - Se cierra con Cancelar y con Escape; el foco queda atrapado dentro mientras está abierto.
 - Uso: formulario Agregar/Editar iPhone, confirmación de eliminar.
 

@@ -1,6 +1,6 @@
 # DEC-012 — Usuario inicial por migración con cambio obligatorio
 
-- **Estado:** Aceptada (herramienta para generar el hash ⚠️ [P-16](../07-pendientes/pendientes.md#p-16))
+- **Estado:** Aceptada ([P-16](../07-pendientes/pendientes.md#p-16) cerrado: `PasswordHasher` vía `dotnet run -- generar-hash`)
 - **Fecha:** 2026-12-10
 - **Aprobada por:** dueño, 2026-12-10
 

@@ -1,6 +1,6 @@
 # Visión y alcance
 
-> Última actualización: 2026-12-10
+> Última actualización: 2026-12-22
 
 ## Qué es
 
@@ -13,10 +13,10 @@ La venta **se cierra por WhatsApp**. No hay carrito ni pagos en línea.
 
 ## Usuarios
 
-| Rol | Quién | Qué hace |
-|---|---|---|
-| Cliente | Cualquier persona con el link | Ve el catálogo, filtra, busca, abre el detalle, escribe por WhatsApp, cambia entre modo claro y oscuro. |
-| Vendedor | Una única persona | Inicia sesión, gestiona equipos y fotos, personaliza la tienda, cambia su usuario y contraseña. |
+| Rol      | Quién                         | Qué hace                                                                                                |
+| -------- | ----------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Cliente  | Cualquier persona con el link | Ve el catálogo, filtra, busca, abre el detalle, escribe por WhatsApp, cambia entre modo claro y oscuro. |
+| Vendedor | Una única persona             | Inicia sesión, gestiona equipos y fotos, personaliza la tienda, cambia su usuario y contraseña.         |
 
 ## Objetivos
 
@@ -28,14 +28,14 @@ La venta **se cierra por WhatsApp**. No hay carrito ni pagos en línea.
 ## Dentro del alcance (versión 1)
 
 - Solo marca **iPhone**. Un vendedor, una tienda.
-- Catálogo público con tarjetas, chips de modelo, buscador y filtros (capacidad, condición, precio máximo).
-- Detalle con link propio, galería y botón **Consultar por WhatsApp** con mensaje prellenado.
+- Catálogo público con tarjetas, chips de modelo, buscador y filtros (selector de modelo, capacidad, condición, rangos de precio y batería mínima).
+- Detalle con link propio, galería y botón **Consultar por WhatsApp** con mensaje prellenado (activable desde Mi tienda).
 - Pestaña **Tienda** con nombre, logo, descripción y WhatsApp.
 - Panel: **Equipos · Mi tienda · Cuenta**, más la gestión de la lista de modelos.
-- Precios **solo en USD**.
+- Precios administrados siempre en **USD**, con opción en Mi tienda para mostrarlos visualmente en **Bolivianos (Bs.)** usando un tipo de cambio manual.
 - Fotos **sin límite** por equipo (la primera es la portada).
-- Código interno e IMEI **privados** y opcionales.
-- Personalización: 4 colores por modo (claro y oscuro), con restablecer predeterminados; tema por defecto.
+- IMEI **privado** y opcional.
+- Personalización: 4 colores por modo (claro y oscuro), con restablecer predeterminados; tema por defecto; activar/desactivar botón de WhatsApp; y visualización opcional de precios en Bolivianos (Bs.) con tipo de cambio manual.
 
 ## Fuera del alcance (versión 1)
 
@@ -49,8 +49,7 @@ La venta **se cierra por WhatsApp**. No hay carrito ni pagos en línea.
 1. La **tarjeta** del catálogo **no muestra la condición**; esta va solo en el detalle.
 2. Los equipos **vendidos nunca aparecen** en el catálogo público. En el panel se ven atenuados con la etiqueta "Vendido".
 3. Los equipos **reservados** sí aparecen en el catálogo, con la etiqueta "Reservado".
-4. **Código interno** (ej. `MS-015`): lo asigna el vendedor para diferenciar equipos parecidos. Solo visible en el panel. Opcional.
-5. **IMEI**: se guarda en privado, visible solo en el formulario de agregar/editar. Opcional. Nunca sale en la API pública.
+4. **IMEI**: se guarda en privado, visible solo en el formulario de agregar/editar. Opcional. Nunca sale en la API pública.
 
 ## Documentos relacionados
 

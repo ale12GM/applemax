@@ -1,6 +1,6 @@
 # Entorno local
 
-> Última actualización: 2026-12-10
+> Última actualización: 2026-12-22
 
 ## 1. Requisitos
 
@@ -10,7 +10,7 @@
 | .NET SDK | **10** | `dotnet --list-sdks` |
 | PostgreSQL | **17**, corriendo localmente | `psql --version` |
 | Git | 2.4x o superior | `git --version` |
-| Docker | No necesario por ahora ⚠️ [P-05](../07-pendientes/pendientes.md#p-05) | — |
+| Docker | No necesario ([P-05](../07-pendientes/pendientes.md#p-05) cerrado) | — |
 
 Herramientas globales:
 ```powershell

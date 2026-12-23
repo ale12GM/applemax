@@ -2,7 +2,7 @@
 
 Complementa el [AGENTS.md de la raíz](../AGENTS.md). Leer ambos.
 
-> Última actualización: 2026-12-10
+> Última actualización: 2026-12-22
 
 ## Reglas
 
@@ -13,8 +13,8 @@ Complementa el [AGENTS.md de la raíz](../AGENTS.md). Leer ambos.
 5. **Colores solo con variables CSS / tokens** definidos en [sistema-visual.md](../docs/02-diseno/sistema-visual.md). Nada de colores sueltos en componentes: el vendedor puede cambiarlos.
 6. **Accesibilidad:** zonas táctiles de al menos 44 px, contraste AA, foco visible, `aria-label` en botones de solo icono.
 7. **Imágenes** desde Cloudinary con loader propio (formato y calidad automáticos). No usar la optimización de imágenes de Vercel. Ver [imagenes-cloudinary.md](../docs/03-arquitectura/imagenes-cloudinary.md).
-8. **Nunca mostrar** IMEI ni código interno fuera de `/panel`.
-9. El prototipo (`docs/02-diseno/prototipo/prototipo.html`) es **referencia visual**; no copiar su JavaScript.
+8. **Nunca mostrar** IMEI fuera de `/panel`.
+9. El prototipo (`docs/02-diseno/prototipo/`) es **referencia visual**; no copiar su JavaScript. Si difiere de `docs/02-diseno/*.md`, mandan los documentos.
 
 ## Comandos
 
