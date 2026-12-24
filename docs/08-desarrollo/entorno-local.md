@@ -1,6 +1,6 @@
 # Entorno local
 
-> Última actualización: 2026-12-22
+> Última actualización: 2026-12-24
 
 ## 1. Requisitos
 
@@ -34,12 +34,22 @@ Secretos con **user-secrets** (nunca en `appsettings.json` ni en Git):
 
 ```powershell
 cd backend/src/ManzanaShop.Api
-dotnet user-secrets init
-dotnet user-secrets set "ConnectionStrings:Principal" "Host=localhost;Port=5432;Database=manzana_shop;Username=manzana;Password=<...>"
-dotnet user-secrets set "ConnectionStrings:Pruebas"   "Host=localhost;Port=5432;Database=manzana_shop_pruebas;Username=manzana;Password=<...>"
+# El UserSecretsId (manzana-shop-api-local) ya está en el .csproj
+dotnet user-secrets set "ConnectionStrings:Principal" "Host=localhost;Port=5433;Database=manzana_shop;Username=manzana;Password=<tu-contrasena>"
+dotnet user-secrets set "ConnectionStrings:Pruebas"   "Host=localhost;Port=5433;Database=manzana_shop_pruebas;Username=manzana;Password=<tu-contrasena>"
+dotnet user-secrets set "Jwt:ClaveSecreta" "<clave-aleatoria-minimo-32-caracteres>"
 dotnet user-secrets set "Cloudinary:CloudName" "<...>"
 dotnet user-secrets set "Cloudinary:ApiKey"    "<...>"
 dotnet user-secrets set "Cloudinary:ApiSecret" "<...>"
+```
+
+> Nota: en esta PC PostgreSQL 17 escucha en el puerto **`5433`** (si en otra máquina usa el puerto por defecto, cambiar a `Port=5432`).
+
+Activar la contraseña del usuario inicial `admin` (la migración guarda el marcador `PENDIENTE_CONFIGURAR`, sin contraseñas en el repo):
+```powershell
+dotnet run --project backend/src/ManzanaShop.Api -- generar-hash
+# luego ejecutar en PostgreSQL:
+# UPDATE usuarios SET hash_contrasena = '<hash>', debe_cambiar_contrasena = true WHERE id = 1;
 ```
 
 Ejecutar:

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/pruebas/">
+    <Project Path="pruebas/ManzanaShop.Api.Pruebas/ManzanaShop.Api.Pruebas.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/ManzanaShop.Api/ManzanaShop.Api.csproj" />
+  </Folder>
+</Solution>
