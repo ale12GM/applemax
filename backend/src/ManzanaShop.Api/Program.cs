@@ -7,6 +7,9 @@ using ManzanaShop.Api.Datos;
 using ManzanaShop.Api.Dominio;
 using ManzanaShop.Api.Funcionalidades.Autenticacion;
 using ManzanaShop.Api.Funcionalidades.Cuenta;
+using ManzanaShop.Api.Funcionalidades.Equipos;
+using ManzanaShop.Api.Funcionalidades.Modelos;
+using ManzanaShop.Api.Funcionalidades.Tienda;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -143,6 +146,9 @@ var grupoPanel = app.MapGroup("/api/panel")
     .AddEndpointFilter<FiltroCambioContrasenaObligatorio>();
 
 grupoPanel.MapearCuenta();
+grupoPanel.MapearTienda();
+grupoPanel.MapearModelos();
+grupoPanel.MapearEquipos();
 
 if (!esGeneracionOpenApi && app.Configuration.GetValue("BaseDatos:AplicarMigracionesAlIniciar", true))
 {

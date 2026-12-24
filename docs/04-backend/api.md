@@ -1,6 +1,6 @@
 # API
 
-> Última actualización: 2026-12-22
+> Última actualización: 2026-12-24
 >
 > Diseño de endpoints y DTOs confirmado ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)). Al implementarse, la fuente de verdad será `contratos/openapi.json` y este documento se mantiene sincronizado ([reglas](../README.md#reglas-de-mantenimiento)).
 
@@ -77,9 +77,9 @@ Si `debeCambiarContrasena = true`, todos responden 403 excepto `PUT /api/panel/c
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/panel/modelos` | Todos (activos e inactivos). |
-| POST | `/api/panel/modelos` | Crear `{ nombre, orden }`. |
-| PUT | `/api/panel/modelos/{id}` | Editar `{ nombre, orden, activo }`. |
+| GET | `/api/panel/modelos` | Todos (activos e inactivos), con `cantidadEquipos` por modelo (`ModeloPanelDto[]`). |
+| POST | `/api/panel/modelos` | Crear `{ nombre, orden }` → `ModeloPanelDto` (201) / 409 si nombre duplicado. |
+| PUT | `/api/panel/modelos/{id}` | Editar `{ nombre, orden, activo }` → `ModeloPanelDto` / 409 si nombre duplicado. |
 | DELETE | `/api/panel/modelos/{id}` | Solo si no tiene equipos (si no, 409: desactivar). |
 
 ### Tienda
@@ -87,8 +87,8 @@ Si `debeCambiarContrasena = true`, todos responden 403 excepto `PUT /api/panel/c
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/panel/tienda` | `TiendaPanelDto`. |
-| PUT | `/api/panel/tienda` | Actualizar nombre, descripción, WhatsApp, logo, `mostrarWhatsapp`, `mostrarEnBs`, `tipoCambioBs` (obligatorio > 0 si `mostrarEnBs = true`), tema y los 8 colores. |
-| POST | `/api/panel/tienda/colores/restablecer` | `{ modo: "claro" \| "oscuro" }` → vuelve a los predeterminados de ese modo. |
+| PUT | `/api/panel/tienda` | Actualizar nombre, descripción, WhatsApp, logo, `mostrarWhatsapp`, `mostrarEnBs`, `tipoCambioBs` (obligatorio > 0 si `mostrarEnBs = true`), tema y los 8 colores → `TiendaPanelDto`. |
+| POST | `/api/panel/tienda/colores/restablecer` | `{ modo: "claro" \| "oscuro" }` → vuelve a los predeterminados de ese modo y devuelve `TiendaPanelDto`. |
 
 ### Cuenta y uso de Cloudinary
 
@@ -135,6 +135,12 @@ type TiendaPublicaDto = {
   colores: { claro: ColoresModo; oscuro: ColoresModo };
 };
 type ColoresModo = { header: string; fondo: string; tarjeta: string; acento: string };
+
+type ModeloPanelDto = {
+  id: number; nombre: string; orden: number; activo: boolean; cantidadEquipos: number;
+};
+
+type TiendaPanelDto = TiendaPublicaDto & { actualizadoEn: string };
 
 type SesionDto = { usuario: string; debeCambiarContrasena: boolean };
 

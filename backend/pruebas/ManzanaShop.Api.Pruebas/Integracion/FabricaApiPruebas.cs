@@ -1,5 +1,9 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using ManzanaShop.Api.Datos;
 using ManzanaShop.Api.Dominio;
+using ManzanaShop.Api.Funcionalidades.Autenticacion;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -16,6 +20,12 @@ public sealed class FabricaApiPruebas : WebApplicationFactory<Program>
 {
     public const string UsuarioInicialPrueba = "admin";
     public const string ContrasenaInicialPrueba = "ClaveInicial2026!";
+
+    public static readonly JsonSerializerOptions OpcionesJson = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
+    };
 
     public static string? ObtenerCadenaPruebas()
     {
@@ -39,7 +49,7 @@ public sealed class FabricaApiPruebas : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:ClaveSecreta", "clave-secreta-solo-para-pruebas-integracion-2026-xyz");
     }
 
-    public async Task ReiniciarBaseDatosAsync()
+    public async Task ReiniciarBaseDatosAsync(bool debeCambiarContrasena = true)
     {
         using var alcance = Services.CreateScope();
         var bd = alcance.ServiceProvider.GetRequiredService<ContextoBd>();
@@ -51,9 +61,27 @@ public sealed class FabricaApiPruebas : WebApplicationFactory<Program>
         var usuario = await bd.Usuarios.FirstAsync(u => u.Id == 1);
         usuario.NombreUsuario = UsuarioInicialPrueba;
         usuario.HashContrasena = hasher.HashPassword(usuario, ContrasenaInicialPrueba);
-        usuario.DebeCambiarContrasena = true;
+        usuario.DebeCambiarContrasena = debeCambiarContrasena;
         usuario.ActualizadoEn = DateTimeOffset.UtcNow;
 
         await bd.SaveChangesAsync();
+    }
+
+    public async Task<HttpClient> CrearClienteAutenticadoAsync(bool debeCambiarContrasena = false)
+    {
+        await ReiniciarBaseDatosAsync(debeCambiarContrasena);
+        var cliente = CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });
+        var respuesta = await cliente.PostAsJsonAsync(
+            "/api/autenticacion/iniciar-sesion",
+            new IniciarSesionDto(UsuarioInicialPrueba, ContrasenaInicialPrueba));
+        respuesta.EnsureSuccessStatusCode();
+        return cliente;
+    }
+
+    public static async Task<HttpResponseMessage> EliminarAsync(HttpClient cliente, string url)
+    {
+        using var solicitud = new HttpRequestMessage(HttpMethod.Delete, url);
+        solicitud.Headers.Add("X-Solicitud", "panel");
+        return await cliente.SendAsync(solicitud);
     }
 }
