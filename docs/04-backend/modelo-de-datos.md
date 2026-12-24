@@ -1,8 +1,8 @@
 # Modelo de datos
 
-> Última actualización: 2026-12-10
+> Última actualización: 2026-12-22
 >
-> Campos, reglas de negocio, tipos, longitudes e índices confirmados ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)).
+> Campos, reglas de negocio, tipos, longitudes e índices confirmados ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)). Vista interactiva: [diagrama-er.html](../09-diagramas/diagrama-er.html). **Al modificar cualquier tabla, columna, tipo, clave o índice, actualizar ambos archivos en el mismo commit.**
 
 ## 1. Diagrama
 
@@ -27,7 +27,6 @@ erDiagram
         varchar piezas_cambiadas
         text descripcion
         varchar estado
-        varchar codigo_interno
         char imei
         timestamptz creado_en
         timestamptz actualizado_en
@@ -47,6 +46,9 @@ erDiagram
         varchar descripcion
         varchar whatsapp
         varchar logo_public_id
+        bool mostrar_whatsapp
+        bool mostrar_en_bs
+        numeric tipo_cambio_bs
         varchar tema_predeterminado
         char color_header_claro
         char color_fondo_claro
@@ -73,22 +75,21 @@ erDiagram
 
 | Columna | Tipo | Obligatorio | Reglas |
 |---|---|---|---|
-| `id` | `uuid` | ✅ | Generado. Se usa en el link del equipo ⚠️ formato del link: [P-10](../07-pendientes/pendientes.md#p-10). |
+| `id` | `uuid` | ✅ | Generado. La URL pública usa formato legible `/equipo/{slug}-{idCorto}` (cierre de `P-10`). |
 | `modelo_id` | `int` → `modelos.id` | ✅ | Debe ser un modelo activo al crear. |
 | `capacidad_gb` | `int` | ✅ | Uno de: `64`, `128`, `256`, `512`, `1024` (se muestra "1 TB"). |
-| `color` | `varchar(40)` | ✅ | Texto libre, recortado. El formulario sugiere colores ya usados. |
+| `color` | `varchar(40)` | ✅ | Texto libre, recortado. **No depende del modelo:** el formulario muestra un combobox global con colores comunes de iPhone + colores ya usados, permitiendo buscar o escribir manualmente. |
 | `precio_usd` | `numeric(10,2)` | ✅ | Mayor que 0. Se muestra sin decimales si son ,00. |
 | `condicion` | `varchar(12)` | ✅ | `nuevo`, `seminuevo`, `usado`. |
-| `bateria` | `smallint` | ✅ | 0 a 100. |
+| `bateria` | `smallint` | ✅ | **Número entero sin decimales**, de 0 a 100. |
 | `piezas_cambiadas` | `varchar(300)` | — | Texto. Vacío = "Ninguna". |
 | `descripcion` | `text` | — | Máximo 2.000 caracteres. |
 | `estado` | `varchar(12)` | ✅ | `disponible` (por defecto), `reservado`, `vendido`. |
-| `codigo_interno` | `varchar(20)` | — | **Privado.** Único si se informa (índice único parcial). Ej. `MS-015`. |
 | `imei` | `char(15)` | — | **Privado.** Exactamente 15 dígitos con validación de dígito de control (Luhn). |
 | `creado_en` | `timestamptz` | ✅ | Automático. |
 | `actualizado_en` | `timestamptz` | ✅ | Automático. |
 
-Índices propuestos: `(estado)`, `(modelo_id)`, único parcial en `codigo_interno WHERE codigo_interno IS NOT NULL`.
+Índices propuestos: `(estado)`, `(modelo_id)`.
 
 ### fotos_equipo
 
@@ -120,6 +121,9 @@ Sin límite de fotos por equipo.
 | `descripcion` | `varchar(300)` | — | `iPhone nuevos y usados con el estado real de cada equipo.` |
 | `whatsapp` | `varchar(15)` | ✅ | Formato internacional **solo dígitos**, sin `+` ni espacios. Prefijo por defecto en el formulario: `591`. |
 | `logo_public_id` | `varchar(255)` | — | — (se muestran las iniciales) |
+| `mostrar_whatsapp` | `bool` | ✅ | `true` (si es `false`, oculta los botones de WhatsApp en detalle y Tienda) |
+| `mostrar_en_bs` | `bool` | ✅ | `false` (solo visual; `equipos.precio_usd` siempre se almacena en USD) |
+| `tipo_cambio_bs` | `numeric(10,2)` | — | `null` (obligatorio y mayor que 0 cuando `mostrar_en_bs = true`) |
 | `tema_predeterminado` | `varchar(10)` | ✅ | `sistema` (`sistema`, `claro`, `oscuro`) |
 | `color_header_claro` | `char(7)` | ✅ | `#1A1A1A` |
 | `color_fondo_claro` | `char(7)` | ✅ | `#F9F9F9` |
@@ -159,7 +163,7 @@ Se guardan como texto en minúsculas (`nuevo`, `disponible`, `sistema`) y se ser
 
 1. **Tienda** con los valores iniciales de la tabla anterior.
 2. **Usuario** inicial ([DEC-012](../06-decisiones/DEC-012-usuario-inicial.md)).
-3. **Modelos** desde el iPhone 11 ([DEC-018](../06-decisiones/DEC-018-tabla-de-modelos.md)). ⚠️ Lista a verificar con el dueño antes de la migración ([P-18](../07-pendientes/pendientes.md#p-18)):
+3. **Modelos** desde el iPhone 11 ([DEC-018](../06-decisiones/DEC-018-tabla-de-modelos.md)). Lista inicial aprobada por el dueño (cierre de `P-18`):
 
 | Generación | Modelos |
 |---|---|
@@ -179,7 +183,6 @@ Se guardan como texto en minúsculas (`nuevo`, `disponible`, `sistema`) y se ser
 |---|---|---|
 | id, modelo, capacidadGb, color, precioUsd, bateria, estado, fotos | ✅ | ✅ |
 | condicion, piezasCambiadas, descripcion | ✅ (solo detalle) | ✅ |
-| codigoInterno | ❌ **nunca** | ✅ |
 | imei | ❌ **nunca** | ✅ |
 | creadoEn, actualizadoEn | ❌ | ✅ |
 

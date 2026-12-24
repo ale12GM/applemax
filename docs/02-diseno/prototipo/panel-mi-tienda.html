@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mi tienda · Panel · Manzana Shop (Prototipo)</title>
+  <link rel="stylesheet" href="compartido/estilos.css">
+  <script defer src="compartido/datos.js"></script>
+  <script defer src="compartido/ui.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var estado = ProtoDatos.cargarEstado();
+      ProtoUI.aplicarTemaYColores(estado.tienda);
+
+      var errorTc = "";
+
+      function renderBloqueColores(modo, titulo) {
+        var c = estado.tienda.colores[modo];
+        var campos = [
+          ["header", "Header"],
+          ["fondo", "Fondo"],
+          ["tarjeta", "Tarjetas"],
+          ["acento", "Botones y acento"]
+        ];
+        return '<div class="bloque-modo-color">' +
+          '<div class="bloque-modo-cabecera">' +
+          "<b>" + ProtoUI.esc(titulo) + "</b>" +
+          '<button type="button" class="btn secundario" data-restablecer-modo="' + modo + '">Restablecer predeterminados</button>' +
+          "</div>" +
+          '<div class="grilla-swatches">' +
+          campos.map(function (par) {
+            var clave = par[0];
+            var etq = par[1];
+            return '<div class="campo">' +
+              '<label for="col-' + modo + "-" + clave + '">' + ProtoUI.esc(etq) + "</label>" +
+              '<input id="col-' + modo + "-" + clave + '" type="color" data-modo="' + modo + '" data-clave="' + clave + '" value="' + ProtoUI.esc(c[clave]) + '">' +
+              '<span class="swatch-valor" id="hex-' + modo + "-" + clave + '">' + ProtoUI.esc(c[clave].toUpperCase()) + "</span>" +
+              "</div>";
+          }).join("") +
+          "</div></div>";
+      }
+
+      function render() {
+        var t = estado.tienda;
+        var ejemploBs = (Number(t.tipoCambioBs) > 0)
+          ? "Ej. 950 USD → Bs. " + ProtoDatos.formatearNumeroMiles(950 * Number(t.tipoCambioBs))
+          : "Ingresa un tipo de cambio mayor que 0.";
+
+        document.getElementById("app").innerHTML =
+          ProtoUI.renderBarraProto("panel-mi-tienda.html") +
+          ProtoUI.renderEncabezadoPanel(t, "mi-tienda") +
+          '<main class="contenedor">' +
+          '<form id="formMiTienda" class="panel formulario" novalidate>' +
+          '<h2 class="mt-0 mb-0" style="font-size:20px;">Mi tienda</h2>' +
+          '<div class="fila-dos">' +
+          '<div class="campo"><label for="tNombre">Nombre de la tienda</label>' +
+          '<input id="tNombre" type="text" maxlength="60" value="' + ProtoUI.esc(t.nombre) + '"></div>' +
+          '<div class="campo"><label for="tWhatsapp">Número de WhatsApp (solo dígitos, con prefijo)</label>' +
+          '<input id="tWhatsapp" type="text" inputmode="numeric" maxlength="15" value="' + ProtoUI.esc(t.whatsapp) + '" placeholder="59170000000"></div>' +
+          "</div>" +
+          '<div class="acciones-grupo">' +
+          '<div style="display:flex;align-items:center;gap:12px;">' + ProtoUI.renderLogo(t, false) +
+          '<button type="button" class="btn secundario" id="btnSimLogo">' + (t.logoPublicId ? "Cambiar logo" : "Subir logo") + "</button>" +
+          (t.logoPublicId ? '<button type="button" class="btn secundario" id="btnQuitarLogo">Usar iniciales</button>' : "") +
+          "</div></div>" +
+          '<div class="campo"><label for="tDescripcion">Descripción</label>' +
+          '<textarea id="tDescripcion" maxlength="300">' + ProtoUI.esc(t.descripcion || "") + "</textarea></div>" +
+          '<hr class="divisor">' +
+          '<div class="fila-switch">' +
+          '<div class="fila-switch-texto"><strong>Mostrar botón de WhatsApp</strong>' +
+          '<small>Controla la visibilidad del botón en el detalle de cada equipo y en la pestaña Tienda.</small></div>' +
+          '<label class="switch" aria-label="Mostrar botón de WhatsApp">' +
+          '<input id="tMostrarWa" type="checkbox"' + (t.mostrarWhatsapp ? " checked" : "") + '>' +
+          '<span class="switch-pista"></span></label></div>' +
+          '<div class="fila-switch">' +
+          '<div class="fila-switch-texto"><strong>Mostrar precios en Bolivianos (Bs.)</strong>' +
+          '<small>Solo visual para el catálogo público. Los precios siempre se administran en USD.</small></div>' +
+          '<label class="switch" aria-label="Mostrar precios en Bolivianos">' +
+          '<input id="tMostrarBs" type="checkbox"' + (t.mostrarEnBs ? " checked" : "") + '>' +
+          '<span class="switch-pista"></span></label></div>' +
+          (t.mostrarEnBs
+            ? '<div class="campo">' +
+              '<label for="tTipoCambio">Tipo de cambio (1 USD = Bs.)</label>' +
+              '<input id="tTipoCambio" type="number" step="0.01" min="0.01" value="' + ProtoUI.esc(t.tipoCambioBs || "") + '" placeholder="Ej. 6.96">' +
+              '<span class="ayuda" id="vistaPreviaBs">' + ProtoUI.esc(ejemploBs) + "</span>" +
+              (errorTc ? '<span class="error-campo">' + ProtoUI.esc(errorTc) + "</span>" : "") +
+              "</div>"
+            : "") +
+          '<hr class="divisor">' +
+          "<div><b>Colores</b>" +
+          '<p class="texto-pequeno mt-0 mb-12">El texto del header y de los botones se ajusta automáticamente a blanco o negro según contraste WCAG. Cambia de modo con el icono del header para probar ambos bloques.</p>' +
+          '<div class="grilla-colores-modos">' +
+          renderBloqueColores("claro", "Modo claro") +
+          renderBloqueColores("oscuro", "Modo oscuro") +
+          "</div></div>" +
+          '<div class="campo">' +
+          '<label for="tTema">Tema por defecto</label>' +
+          '<select id="tTema">' +
+          '<option value="sistema"' + (t.temaPredeterminado === "sistema" ? " selected" : "") + ">Según el dispositivo</option>" +
+          '<option value="claro"' + (t.temaPredeterminado === "claro" ? " selected" : "") + ">Claro</option>" +
+          '<option value="oscuro"' + (t.temaPredeterminado === "oscuro" ? " selected" : "") + ">Oscuro</option>" +
+          "</select></div>" +
+          '<div class="campo">' +
+          '<label for="tLink">Link del catálogo</label>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<input id="tLink" type="text" readonly value="https://manzana-shop.vercel.app" style="flex:1;min-width:200px;">' +
+          '<button type="button" class="btn secundario" id="btnCopiarLink">' + ProtoUI.icono("copiar", 16) + " Copiar link</button>" +
+          "</div></div>" +
+          '<div class="acciones-grupo">' +
+          '<button type="submit" class="btn">Guardar cambios</button>' +
+          '<a href="publico-inicio.html" class="btn secundario">Ver catálogo con estos cambios</a>' +
+          "</div>" +
+          "</form></main>";
+
+        ProtoUI.enlazarBarraProto("panel-mi-tienda.html");
+
+        document.getElementById("btnSimLogo").addEventListener("click", function () {
+          estado.tienda.logoPublicId = "manzana-shop/logo-demo";
+          ProtoDatos.guardarEstado(estado);
+          render();
+          ProtoUI.mostrarAviso("Logo simulado subido a Cloudinary.");
+        });
+
+        var btnQuitar = document.getElementById("btnQuitarLogo");
+        if (btnQuitar) {
+          btnQuitar.addEventListener("click", function () {
+            estado.tienda.logoPublicId = null;
+            ProtoDatos.guardarEstado(estado);
+            render();
+          });
+        }
+
+        document.getElementById("tMostrarWa").addEventListener("change", function (e) {
+          estado.tienda.mostrarWhatsapp = e.target.checked;
+        });
+
+        document.getElementById("tMostrarBs").addEventListener("change", function (e) {
+          estado.tienda.nombre = document.getElementById("tNombre").value.trim() || estado.tienda.nombre;
+          estado.tienda.whatsapp = document.getElementById("tWhatsapp").value.replace(/\D/g, "");
+          estado.tienda.descripcion = document.getElementById("tDescripcion").value;
+          estado.tienda.mostrarEnBs = e.target.checked;
+          if (e.target.checked && !(Number(estado.tienda.tipoCambioBs) > 0)) {
+            estado.tienda.tipoCambioBs = 6.96;
+          }
+          errorTc = "";
+          render();
+        });
+
+        var inputTc = document.getElementById("tTipoCambio");
+        if (inputTc) {
+          inputTc.addEventListener("input", function () {
+            var val = Number(inputTc.value);
+            estado.tienda.tipoCambioBs = val || "";
+            var prev = document.getElementById("vistaPreviaBs");
+            if (prev) {
+              prev.textContent = val > 0
+                ? "Ej. 950 USD → Bs. " + ProtoDatos.formatearNumeroMiles(950 * val)
+                : "Ingresa un tipo de cambio mayor que 0.";
+            }
+          });
+        }
+
+        document.querySelectorAll('input[type="color"][data-modo]').forEach(function (inp) {
+          inp.addEventListener("input", function () {
+            var modo = inp.getAttribute("data-modo");
+            var clave = inp.getAttribute("data-clave");
+            estado.tienda.colores[modo][clave] = inp.value;
+            var hexLbl = document.getElementById("hex-" + modo + "-" + clave);
+            if (hexLbl) hexLbl.textContent = inp.value.toUpperCase();
+            ProtoUI.aplicarTemaYColores(estado.tienda);
+          });
+        });
+
+        document.querySelectorAll("[data-restablecer-modo]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var modo = btn.getAttribute("data-restablecer-modo");
+            estado.tienda.colores[modo] = Object.assign({}, ProtoDatos.COLORES_PREDETERMINADOS[modo]);
+            ProtoUI.aplicarTemaYColores(estado.tienda);
+            ProtoDatos.guardarEstado(estado);
+            render();
+            ProtoUI.mostrarAviso("Colores de modo " + modo + " restablecidos.");
+          });
+        });
+
+        document.getElementById("btnCopiarLink").addEventListener("click", function () {
+          var url = document.getElementById("tLink").value;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).catch(function () {});
+          }
+          ProtoUI.mostrarAviso("Link copiado");
+        });
+
+        document.getElementById("formMiTienda").addEventListener("submit", function (e) {
+          e.preventDefault();
+          estado.tienda.nombre = document.getElementById("tNombre").value.trim() || "Manzana Shop";
+          estado.tienda.whatsapp = document.getElementById("tWhatsapp").value.replace(/\D/g, "");
+          estado.tienda.descripcion = document.getElementById("tDescripcion").value.trim();
+          estado.tienda.mostrarWhatsapp = document.getElementById("tMostrarWa").checked;
+          estado.tienda.mostrarEnBs = document.getElementById("tMostrarBs").checked;
+          estado.tienda.temaPredeterminado = document.getElementById("tTema").value;
+
+          if (estado.tienda.mostrarEnBs) {
+            var tc = Number(document.getElementById("tTipoCambio").value);
+            if (!(tc > 0)) {
+              errorTc = "El tipo de cambio es obligatorio y debe ser mayor que 0.";
+              render();
+              return;
+            }
+            estado.tienda.tipoCambioBs = tc;
+          }
+          errorTc = "";
+          ProtoDatos.guardarEstado(estado);
+          ProtoUI.aplicarTemaYColores(estado.tienda);
+          render();
+          ProtoUI.mostrarAviso("Cambios guardados");
+        });
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>

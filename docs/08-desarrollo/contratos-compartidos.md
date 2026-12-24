@@ -1,6 +1,6 @@
 # Contratos compartidos (DTOs)
 
-> Última actualización: 2026-12-10 · Decisión: [DEC-011](../06-decisiones/DEC-011-contratos-compartidos.md)
+> Última actualización: 2026-12-24 · Decisión: [DEC-011](../06-decisiones/DEC-011-contratos-compartidos.md)
 
 ## 1. Objetivo
 
@@ -21,7 +21,7 @@ flowchart LR
 | `openapi.json` | `contratos/` | ❌ Generado |
 | `api.d.ts` | `frontend/src/contratos/` | ❌ Generado |
 
-## 3. Comandos ⚠️ forma final al crear los proyectos
+## 3. Comandos
 
 ```powershell
 # 1. Backend: generar el contrato (al compilar, con Microsoft.Extensions.ApiDescription.Server)

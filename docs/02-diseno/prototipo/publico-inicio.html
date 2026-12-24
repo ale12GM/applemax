@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Inicio · Manzana Shop (Prototipo)</title>
+  <link rel="stylesheet" href="compartido/estilos.css">
+  <script defer src="compartido/datos.js"></script>
+  <script defer src="compartido/ui.js"></script>
+</head>
+<body class="con-barra-inferior">
+  <div id="app"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var estado = ProtoDatos.cargarEstado();
+      ProtoUI.aplicarTemaYColores(estado.tienda);
+
+      var chipActivo = "Todos";
+      var modoVista = "normal"; // normal | cargando | vacio
+
+      function obtenerChips() {
+        var equiposPublicos = ProtoDatos.obtenerEquiposPublicos(estado);
+        var vistos = {};
+        var lista = ["Todos"];
+        equiposPublicos.forEach(function (eq) {
+          var gen = ProtoDatos.obtenerGeneracion(eq.modelo);
+          if (!vistos[gen]) {
+            vistos[gen] = true;
+            lista.push(gen);
+          }
+        });
+        return lista;
+      }
+
+      function render() {
+        var chips = obtenerChips();
+        var equipos = ProtoDatos.obtenerEquiposPublicos(estado);
+        var filtrados = equipos.filter(function (eq) {
+          if (chipActivo === "Todos") return true;
+          return ProtoDatos.obtenerGeneracion(eq.modelo) === chipActivo;
+        });
+
+        var contenido = "";
+        if (modoVista === "cargando") {
+          contenido = ProtoUI.renderEsqueletosGrilla(8);
+        } else if (modoVista === "vacio" || equipos.length === 0) {
+          contenido = '<div class="panel panel-centrado">' +
+            '<p class="texto-secundario mb-0">Por ahora no hay equipos disponibles. Vuelve pronto.</p>' +
+            "</div>";
+        } else if (filtrados.length === 0) {
+          contenido = '<div class="panel panel-centrado">' +
+            '<p class="texto-secundario mb-12">No hay equipos con esos filtros.</p>' +
+            '<button type="button" class="btn secundario" id="btnVerTodos">Ver todos</button>' +
+            "</div>";
+        } else {
+          contenido = '<div class="grilla-equipos">' +
+            filtrados.map(function (eq) { return ProtoUI.renderTarjetaEquipo(eq, estado.tienda); }).join("") +
+            "</div>";
+        }
+
+        var extras = '<label style="display:inline-flex;align-items:center;gap:5px;">' +
+          '<span style="color:#A1A1AA;">Estado:</span>' +
+          '<select class="barra-proto-select" id="selectModoInicio" aria-label="Simular estado de la vista">' +
+          '<option value="normal"' + (modoVista === "normal" ? " selected" : "") + ">Normal</option>" +
+          '<option value="cargando"' + (modoVista === "cargando" ? " selected" : "") + ">Cargando</option>" +
+          '<option value="vacio"' + (modoVista === "vacio" ? " selected" : "") + ">Catálogo vacío</option>" +
+          "</select></label>";
+
+        document.getElementById("app").innerHTML =
+          ProtoUI.renderBarraProto("publico-inicio.html", extras) +
+          ProtoUI.renderEncabezadoPublico(estado.tienda, "inicio") +
+          '<main class="contenedor">' +
+          '<div class="fila-chips" role="tablist" aria-label="Filtrar por modelo">' +
+          chips.map(function (c) {
+            return '<button type="button" role="tab" aria-selected="' + (chipActivo === c ? "true" : "false") + '" ' +
+              'class="chip' + (chipActivo === c ? " activo" : "") + '" data-chip="' + ProtoUI.esc(c) + '">' +
+              ProtoUI.esc(c) + "</button>";
+          }).join("") +
+          "</div>" +
+          contenido +
+          "</main>" +
+          ProtoUI.renderBarraInferior("inicio");
+
+        ProtoUI.enlazarBarraProto("publico-inicio.html");
+
+        var selModo = document.getElementById("selectModoInicio");
+        if (selModo) {
+          selModo.addEventListener("change", function () {
+            modoVista = selModo.value;
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-chip]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            chipActivo = btn.getAttribute("data-chip");
+            render();
+          });
+        });
+
+        var btnVerTodos = document.getElementById("btnVerTodos");
+        if (btnVerTodos) {
+          btnVerTodos.addEventListener("click", function () {
+            chipActivo = "Todos";
+            render();
+          });
+        }
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>

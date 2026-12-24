@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tienda · Manzana Shop (Prototipo)</title>
+  <link rel="stylesheet" href="compartido/estilos.css">
+  <script defer src="compartido/datos.js"></script>
+  <script defer src="compartido/ui.js"></script>
+</head>
+<body class="con-barra-inferior">
+  <div id="app"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var estado = ProtoDatos.cargarEstado();
+      ProtoUI.aplicarTemaYColores(estado.tienda);
+
+      var whatsappFormateado = estado.tienda.whatsapp
+        ? "+" + estado.tienda.whatsapp
+        : "No configurado";
+
+      var botonWa = estado.tienda.mostrarWhatsapp
+        ? '<button type="button" class="btn whatsapp" id="btnWhatsappTienda">' +
+          ProtoUI.icono("whatsapp", 18) + " Escribir por WhatsApp</button>"
+        : "";
+
+      document.getElementById("app").innerHTML =
+        ProtoUI.renderBarraProto("publico-tienda.html") +
+        ProtoUI.renderEncabezadoPublico(estado.tienda, "tienda") +
+        '<main class="contenedor">' +
+        '<section class="panel panel-centrado" style="padding:28px 20px;">' +
+        ProtoUI.renderLogo(estado.tienda, true) +
+        '<h2 class="mt-0" style="font-size:22px;margin-bottom:8px;">' + ProtoUI.esc(estado.tienda.nombre) + "</h2>" +
+        (estado.tienda.descripcion
+          ? '<p class="texto-secundario" style="margin:0 auto 16px;max-width:400px;">' + ProtoUI.esc(estado.tienda.descripcion) + "</p>"
+          : "") +
+        '<p style="margin:0 0 18px;">WhatsApp: <b>' + ProtoUI.esc(whatsappFormateado) + "</b></p>" +
+        botonWa +
+        "</section>" +
+        "</main>" +
+        ProtoUI.renderBarraInferior("tienda");
+
+      ProtoUI.enlazarBarraProto("publico-tienda.html");
+
+      var btn = document.getElementById("btnWhatsappTienda");
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var msg = ProtoDatos.construirMensajeWhatsappTienda(estado.tienda);
+          ProtoUI.mostrarAviso('WhatsApp: "' + msg + '"');
+        });
+      }
+    });
+  </script>
+</body>
+</html>

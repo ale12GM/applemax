@@ -1,6 +1,6 @@
 # Frontend — estructura y rutas
 
-> Última actualización: 2026-12-10
+> Última actualización: 2026-12-15
 >
 > Estructura de carpetas, rutas y estrategia de renderizado confirmadas ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)).
 
@@ -11,7 +11,7 @@
 | `/` | Inicio (chips + grilla) | Público |
 | `/buscar` | Buscar y filtros | Público |
 | `/tienda` | Datos de la tienda | Público |
-| `/equipo/[id]` | Detalle del equipo ⚠️ formato del link [P-10](../07-pendientes/pendientes.md#p-10) | Público |
+| `/equipo/[slug]` | Detalle del equipo (`/equipo/iphone-15-pro-256-gb-{idCorto}`, cierre de `P-10`) | Público |
 | `/panel/iniciar-sesion` | Inicio de sesión | Público |
 | `/panel/cambiar-credenciales` | Cambio obligatorio del primer ingreso | Sesión |
 | `/panel` | Redirige a `/panel/equipos` | Sesión |
@@ -55,7 +55,7 @@ frontend/
 │  │  ├─ cloudinary.ts         URLs y loader
 │  │  ├─ whatsapp.ts           armado del link wa.me
 │  │  ├─ colores.ts            contraste automático y colores derivados
-│  │  └─ formato.ts            precio, capacidad (1024 → "1 TB")
+│  │  └─ formato.ts            precio (USD o conversión visual a Bs.), capacidad (1024 → "1 TB")
 │  ├─ contratos/
 │  │  └─ api.d.ts              GENERADO — no editar
 │  └─ estilos/
@@ -68,7 +68,7 @@ frontend/
 ## 3. Datos y renderizado
 
 - **Páginas públicas**: Server Components que llaman a la API desde el servidor (`API_URL`). Caché con revalidación corta (60 s), para que un cambio del vendedor se vea casi al instante sin saturar la API.
-- **Filtros y búsqueda**: en el cliente, sobre la lista ya cargada (el catálogo es pequeño). Estado reflejado en la URL (`?q=&capacidad=`) para poder compartir búsquedas.
+- **Filtros y búsqueda**: en el cliente, sobre la lista ya cargada (el catálogo es pequeño). Estado reflejado en la URL (`?q=&modelo=&capacidad=&condicion=&precioMin=&precioMax=&bateriaMin=`) para poder compartir búsquedas.
 - **Panel**: Client Components que llaman a `/backend/api/panel/*` con la cookie de sesión.
 - **Open Graph**: `generateMetadata` en `/equipo/[id]` y en `/` con título, precio y portada ([RNF-09](../01-producto/requisitos-no-funcionales.md)).
 
@@ -86,8 +86,14 @@ frontend/
 
 ## 5. WhatsApp
 
+Los botones de WhatsApp (en el detalle y en la pestaña Tienda) solo se renderizan cuando `tienda.mostrarWhatsapp` es `true`. Si es `false`, **simplemente desaparecen** sin mostrar ningún aviso ni espacio vacío. El mensaje del equipo usa el precio en la moneda configurada visualmente (`USD` o `Bs.`).
+
 ```ts
 // lib/whatsapp.ts
-const mensaje = `Hola, me interesa el ${modelo} ${capacidad} (${precio} USD). ${urlEquipo}`;
-const url = `https://wa.me/${tienda.whatsapp}?text=${encodeURIComponent(mensaje)}`;
+const precioTexto = tienda.mostrarEnBs && tienda.tipoCambioBs
+  ? `Bs. ${Math.round(precioUsd * tienda.tipoCambioBs)}`
+  : `${precioUsd} USD`;
+const mensajeEquipo = `Hola, me interesa el ${modelo} ${capacidad} (${precioTexto}). ${urlEquipo}`;
+const mensajeTienda = `Hola, vi el catálogo de ${tienda.nombre} y quiero hacer una consulta.`;
+const url = `https://wa.me/${tienda.whatsapp}?text=${encodeURIComponent(mensajeEquipo)}`;
 ```

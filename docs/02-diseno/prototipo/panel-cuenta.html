@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cuenta · Panel · Manzana Shop (Prototipo)</title>
+  <link rel="stylesheet" href="compartido/estilos.css">
+  <script defer src="compartido/datos.js"></script>
+  <script defer src="compartido/ui.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var estado = ProtoDatos.cargarEstado();
+      ProtoUI.aplicarTemaYColores(estado.tienda);
+
+      var errores = {};
+      var usuario = estado.usuario.usuario || "";
+
+      function render() {
+        document.getElementById("app").innerHTML =
+          ProtoUI.renderBarraProto("panel-cuenta.html") +
+          ProtoUI.renderEncabezadoPanel(estado.tienda, "cuenta") +
+          '<main class="contenedor">' +
+          '<form id="formCuenta" class="panel formulario" style="max-width:560px;" novalidate>' +
+          '<h2 class="mt-0 mb-0" style="font-size:20px;">Cuenta</h2>' +
+          '<div class="campo">' +
+          '<label for="cUsuario">Usuario o correo</label>' +
+          '<input id="cUsuario" type="text" value="' + ProtoUI.esc(usuario) + '">' +
+          (errores.usuario ? '<span class="error-campo">' + ProtoUI.esc(errores.usuario) + "</span>" : "") +
+          "</div>" +
+          '<div class="campo">' +
+          '<label for="cActual">Contraseña actual</label>' +
+          '<input id="cActual" type="password" autocomplete="current-password" placeholder="Requerida para guardar cambios">' +
+          (errores.actual ? '<span class="error-campo">' + ProtoUI.esc(errores.actual) + "</span>" : "") +
+          "</div>" +
+          '<div class="campo">' +
+          '<label for="cNueva">Nueva contraseña</label>' +
+          '<input id="cNueva" type="password" autocomplete="new-password" placeholder="••••••••">' +
+          (errores.nueva ? '<span class="error-campo">' + ProtoUI.esc(errores.nueva) + "</span>" : "") +
+          "</div>" +
+          '<div class="campo">' +
+          '<label for="cRepetir">Repetir nueva contraseña</label>' +
+          '<input id="cRepetir" type="password" autocomplete="new-password" placeholder="••••••••">' +
+          (errores.repetir ? '<span class="error-campo">' + ProtoUI.esc(errores.repetir) + "</span>" : "") +
+          "</div>" +
+          '<div class="acciones-grupo">' +
+          '<button type="submit" class="btn">Guardar cambios</button>' +
+          '<a href="panel-iniciar-sesion.html" class="btn secundario" id="btnCerrarSesion">Cerrar sesión</a>' +
+          "</div>" +
+          "</form>" +
+          '<section class="panel formulario" style="max-width:560px;">' +
+          '<div class="cabecera-panel mb-0">' +
+          '<h2 class="mt-0 mb-0" style="font-size:16px;">Uso de Cloudinary (plan gratis)</h2>' +
+          '<span class="etiqueta suave">1,8 / 25 créditos</span>' +
+          "</div>" +
+          '<div style="width:100%;height:10px;border-radius:9999px;background:var(--color-borde);overflow:hidden;">' +
+          '<div style="width:7%;height:100%;background:var(--color-acento);border-radius:9999px;"></div>' +
+          "</div>" +
+          '<p class="texto-pequeno mt-0 mb-0">Almacenamiento: <b>120 MB</b> · Ancho de banda: <b>0,9 GB</b> · Transformaciones: <b>780</b> (datos demo consultados desde el servidor).</p>' +
+          "</section>" +
+          "</main>";
+
+        ProtoUI.enlazarBarraProto("panel-cuenta.html");
+
+        document.getElementById("formCuenta").addEventListener("submit", function (e) {
+          e.preventDefault();
+          errores = {};
+          usuario = document.getElementById("cUsuario").value.trim();
+          var actual = document.getElementById("cActual").value;
+          var nueva = document.getElementById("cNueva").value;
+          var repetir = document.getElementById("cRepetir").value;
+
+          if (!usuario) errores.usuario = "El usuario o correo es obligatorio.";
+          if (!actual) errores.actual = "Ingresa tu contraseña actual para confirmar.";
+          if (nueva && nueva.length < 10) errores.nueva = "La nueva contraseña debe tener al menos 10 caracteres.";
+          if (nueva !== repetir) errores.repetir = "Las contraseñas no coinciden.";
+
+          if (Object.keys(errores).length) {
+            render();
+            return;
+          }
+
+          estado.usuario.usuario = usuario;
+          estado.usuario.debeCambiarContrasena = false;
+          ProtoDatos.guardarEstado(estado);
+          render();
+          ProtoUI.mostrarAviso("Cambios guardados");
+        });
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>

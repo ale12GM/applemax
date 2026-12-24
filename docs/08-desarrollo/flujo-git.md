@@ -1,12 +1,12 @@
 # Flujo de Git
 
-> Última actualización: 2026-12-10 · Decisión: [DEC-013](../06-decisiones/DEC-013-flujo-de-ramas.md)
+> Última actualización: 2026-12-22 · Decisión: [DEC-013](../06-decisiones/DEC-013-flujo-de-ramas.md)
 
 ## 1. Ramas
 
 | Rama | Sale de | Vuelve a | Para qué | Despliegue |
 |---|---|---|---|---|
-| `main` | — | — | Lo que está en **producción**. Siempre estable. | Vercel Production + Railway |
+| `main` | — | — | Lo que está en **producción**. Siempre estable. | Vercel Production + Render |
 | `develop` | `main` | `main` | **Integración**: aquí se juntan las funcionalidades terminadas. | Vercel Preview |
 | `feature/<nombre>` | `develop` | `develop` | Cada funcionalidad o cambio. | Vercel Preview (opcional) |
 | `hotfix/<nombre>` | `main` | `main` **y** `develop` | Arreglo **urgente** en producción. | Producción al fusionar |

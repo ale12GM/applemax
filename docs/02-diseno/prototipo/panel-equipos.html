@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Equipos · Panel · Manzana Shop (Prototipo)</title>
+  <link rel="stylesheet" href="compartido/estilos.css">
+  <script defer src="compartido/datos.js"></script>
+  <script defer src="compartido/ui.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var estado = ProtoDatos.cargarEstado();
+      ProtoUI.aplicarTemaYColores(estado.tienda);
+
+      var filtroEstado = "todos";
+
+      function render() {
+        var lista = estado.equipos.filter(function (eq) {
+          if (filtroEstado === "todos") return true;
+          return eq.estado === filtroEstado;
+        });
+
+        var conteo = {
+          todos: estado.equipos.length,
+          disponible: estado.equipos.filter(function (e) { return e.estado === "disponible"; }).length,
+          reservado: estado.equipos.filter(function (e) { return e.estado === "reservado"; }).length,
+          vendido: estado.equipos.filter(function (e) { return e.estado === "vendido"; }).length
+        };
+
+        var filasHtml = lista.length
+          ? lista.map(function (eq) {
+              var modeloNombre = ProtoDatos.obtenerNombreModelo(estado, eq.modeloId);
+              var hex = (eq.fotos && eq.fotos[0] && eq.fotos[0].tono) || ProtoDatos.obtenerColorHex(eq.color);
+              var esVendido = eq.estado === "vendido";
+              var precioUsd = ProtoDatos.formatearPrecioUsd(eq.precioUsd);
+              var refBs = estado.tienda.mostrarEnBs
+                ? " · (" + ProtoDatos.formatearPrecio(eq.precioUsd, estado.tienda) + ")"
+                : "";
+
+              return '<div class="fila-equipo' + (esVendido ? " vendido" : "") + '">' +
+                '<div class="foto-iphone chica" style="--iphone-color:' + ProtoUI.esc(hex) + ';" aria-hidden="true"></div>' +
+                '<div class="fila-equipo-info">' +
+                '<div><b>' + ProtoUI.esc(modeloNombre + " · " + ProtoDatos.formatearCapacidad(eq.capacidadGb)) + "</b> · " +
+                ProtoUI.esc(precioUsd + refBs) +
+                (esVendido ? ' <span class="etiqueta" style="margin-left:6px;">Vendido</span>' : "") +
+                (eq.estado === "reservado" ? ' <span class="etiqueta suave" style="margin-left:6px;">Reservado</span>' : "") +
+                "</div>" +
+                "<small>" +
+                "Batería " + ProtoUI.esc(eq.bateria) + "% · " + ProtoUI.esc(eq.color) +
+                " · " + ProtoUI.esc(ProtoDatos.etiquetaCondicion(eq.condicion)) +
+                "</small>" +
+                "</div>" +
+                '<div class="fila-equipo-controles">' +
+                '<select data-estado-id="' + ProtoUI.esc(eq.id) + '" aria-label="Estado de ' + ProtoUI.esc(modeloNombre) + '">' +
+                ProtoDatos.ESTADOS_OPCIONES.map(function (op) {
+                  return '<option value="' + op.valor + '"' + (eq.estado === op.valor ? " selected" : "") + ">" +
+                    ProtoUI.esc(op.etiqueta) + "</option>";
+                }).join("") +
+                "</select>" +
+                '<a href="panel-equipo-formulario.html?id=' + encodeURIComponent(eq.id) + '" class="btn secundario">Editar</a>' +
+                '<a href="panel-equipo-eliminar.html?id=' + encodeURIComponent(eq.id) + '" class="btn peligro-borde">Eliminar</a>' +
+                "</div>" +
+                "</div>";
+            }).join("")
+          : '<div class="texto-centro" style="padding:24px 0;"><p class="texto-secundario mb-0">No hay equipos en este estado.</p></div>';
+
+        document.getElementById("app").innerHTML =
+          ProtoUI.renderBarraProto("panel-equipos.html") +
+          ProtoUI.renderEncabezadoPanel(estado.tienda, "equipos") +
+          '<main class="contenedor">' +
+          '<section class="panel">' +
+          '<div class="cabecera-panel">' +
+          '<div><h2 class="mt-0 mb-0" style="font-size:20px;">Equipos</h2>' +
+          '<p class="texto-pequeno mt-0 mb-0">' + conteo.disponible + " disponibles · " + conteo.reservado + " reservados · " + conteo.vendido + " vendidos</p></div>" +
+          '<div class="acciones-grupo">' +
+          '<a href="panel-modelos.html" class="btn secundario">Modelos</a>' +
+          '<a href="panel-equipo-formulario.html" class="btn">+ Agregar iPhone</a>' +
+          "</div>" +
+          "</div>" +
+          '<div class="fila-chips" style="padding-bottom:10px;">' +
+          [
+            ["todos", "Todos (" + conteo.todos + ")"],
+            ["disponible", "Disponibles (" + conteo.disponible + ")"],
+            ["reservado", "Reservados (" + conteo.reservado + ")"],
+            ["vendido", "Vendidos (" + conteo.vendido + ")"]
+          ].map(function (it) {
+            return '<button type="button" class="chip' + (filtroEstado === it[0] ? " activo" : "") + '" data-filtro-st="' + it[0] + '">' +
+              ProtoUI.esc(it[1]) + "</button>";
+          }).join("") +
+          "</div>" +
+          '<div class="lista-filas">' + filasHtml + "</div>" +
+          "</section>" +
+          "</main>";
+
+        ProtoUI.enlazarBarraProto("panel-equipos.html");
+
+        document.querySelectorAll("[data-filtro-st]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            filtroEstado = btn.getAttribute("data-filtro-st");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-estado-id]").forEach(function (sel) {
+          sel.addEventListener("change", function () {
+            var id = sel.getAttribute("data-estado-id");
+            var eq = estado.equipos.find(function (e) { return e.id === id; });
+            if (eq) {
+              eq.estado = sel.value;
+              ProtoDatos.guardarEstado(estado);
+              render();
+              ProtoUI.mostrarAviso("Estado actualizado a " + ProtoDatos.etiquetaEstado(sel.value) + ".");
+            }
+          });
+        });
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>

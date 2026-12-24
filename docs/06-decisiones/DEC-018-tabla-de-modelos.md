@@ -1,6 +1,6 @@
 # DEC-018 — Tabla de modelos editable desde iPhone 11
 
-- **Estado:** Aceptada (lista inicial exacta ⚠️ [P-18](../07-pendientes/pendientes.md#p-18))
+- **Estado:** Aceptada ([P-18](../07-pendientes/pendientes.md#p-18) cerrado: lista inicial aprobada)
 - **Fecha:** 2026-12-10
 - **Aprobada por:** dueño, 2026-12-10
 

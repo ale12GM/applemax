@@ -23,5 +23,5 @@ Se necesita una API con autenticación, validación, persistencia en PostgreSQL 
 - **Controladores MVC:** más estructura de la necesaria para este tamaño.
 
 ## Consecuencias
-- Requiere un hosting de contenedores aparte (Railway, [DEC-009](DEC-009-railway-etapa-inicial.md)).
+- Requiere un hosting de contenedores aparte (Render, [DEC-022](DEC-022-render-backend.md); reemplaza [DEC-009](DEC-009-railway-etapa-inicial.md)).
 - Dos lenguajes en el proyecto (C# y TypeScript), mitigado con contratos generados.

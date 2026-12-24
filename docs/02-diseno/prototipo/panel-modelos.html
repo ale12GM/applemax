@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Modelos · Panel · Manzana Shop (Prototipo)</title>
+  <link rel="stylesheet" href="compartido/estilos.css">
+  <script defer src="compartido/datos.js"></script>
+  <script defer src="compartido/ui.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var estado = ProtoDatos.cargarEstado();
+      ProtoUI.aplicarTemaYColores(estado.tienda);
+
+      var modalModelo = null; // null | { id: number|null, nombre: string }
+      var avisoError = "";
+
+      function contarEquipos(modeloId) {
+        return estado.equipos.filter(function (e) { return e.modeloId === modeloId; }).length;
+      }
+
+      function ordenarLista() {
+        estado.modelos.sort(function (a, b) { return a.orden - b.orden; });
+        estado.modelos.forEach(function (m, i) { m.orden = i + 1; });
+      }
+
+      function renderModal() {
+        if (!modalModelo) return "";
+        return '<div class="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="tituloModalModelo">' +
+          '<div class="modal-caja">' +
+          '<div class="modal-cabecera">' +
+          '<h2 id="tituloModalModelo">' + (modalModelo.id ? "Editar modelo" : "Agregar modelo") + "</h2>" +
+          '<button type="button" class="btn-icono" id="btnCerrarModalModelo" aria-label="Cerrar">' + ProtoUI.icono("cerrar", 20) + "</button>" +
+          "</div>" +
+          '<form id="formModelo" class="formulario">' +
+          '<div class="campo">' +
+          '<label for="inputNombreModelo">Nombre del modelo</label>' +
+          '<input id="inputNombreModelo" type="text" maxlength="40" value="' + ProtoUI.esc(modalModelo.nombre) + '" placeholder="Ej. iPhone 17e">' +
+          "</div>" +
+          '<div class="fila-dos">' +
+          '<button type="button" class="btn secundario" id="btnCancelarModelo">Cancelar</button>' +
+          '<button type="submit" class="btn">Guardar</button>' +
+          "</div></form></div></div>";
+      }
+
+      function render() {
+        ordenarLista();
+        var filasHtml = estado.modelos.map(function (m, idx) {
+          var cant = contarEquipos(m.id);
+          return '<div class="fila-modelo' + (m.activo ? "" : " inactivo") + '">' +
+            '<div style="display:flex;gap:4px;">' +
+            '<button type="button" class="btn secundario cuadrado-min" data-mover-mod="' + m.id + '" data-dir="-1" aria-label="Subir ' + ProtoUI.esc(m.nombre) + '"' + (idx === 0 ? " disabled" : "") + ">↑</button>" +
+            '<button type="button" class="btn secundario cuadrado-min" data-mover-mod="' + m.id + '" data-dir="1" aria-label="Bajar ' + ProtoUI.esc(m.nombre) + '"' + (idx === estado.modelos.length - 1 ? " disabled" : "") + ">↓</button>" +
+            "</div>" +
+            '<div class="fila-modelo-info">' +
+            '<span class="fila-modelo-nombre"><b>' + ProtoUI.esc(m.nombre) + "</b></span>" +
+            '<span class="etiqueta suave">' + cant + (cant === 1 ? " equipo" : " equipos") + "</span>" +
+            (m.activo ? '<span class="etiqueta exito">Activo</span>' : '<span class="etiqueta suave">Inactivo</span>') +
+            "</div>" +
+            '<div class="acciones-grupo">' +
+            '<button type="button" class="btn secundario" data-toggle-mod="' + m.id + '">' + (m.activo ? "Desactivar" : "Activar") + "</button>" +
+            '<button type="button" class="btn secundario" data-editar-mod="' + m.id + '">Renombrar</button>' +
+            '<button type="button" class="btn peligro-borde" data-borrar-mod="' + m.id + '">Eliminar</button>' +
+            "</div></div>";
+        }).join("");
+
+        document.getElementById("app").innerHTML =
+          ProtoUI.renderBarraProto("panel-modelos.html") +
+          ProtoUI.renderEncabezadoPanel(estado.tienda, "equipos") +
+          '<main class="contenedor">' +
+          '<a href="panel-equipos.html" class="btn secundario mb-16">← Volver a Equipos</a>' +
+          '<section class="panel">' +
+          '<div class="cabecera-panel">' +
+          '<div><h2 class="mt-0 mb-0" style="font-size:20px;">Modelos</h2>' +
+          '<p class="texto-pequeno mt-0 mb-0">Ordenados más nuevos primero. Los modelos con equipos asociados no se pueden eliminar, solo desactivar.</p></div>' +
+          '<button type="button" class="btn" id="btnNuevoModelo">+ Agregar modelo</button>' +
+          "</div>" +
+          (avisoError
+            ? '<div class="alerta error mb-16" role="alert">' + ProtoUI.icono("alerta", 18) +
+              "<span>" + ProtoUI.esc(avisoError) + "</span></div>"
+            : "") +
+          '<div class="lista-filas">' + filasHtml + "</div>" +
+          "</section></main>" +
+          renderModal();
+
+        ProtoUI.enlazarBarraProto("panel-modelos.html");
+
+        document.getElementById("btnNuevoModelo").addEventListener("click", function () {
+          avisoError = "";
+          modalModelo = { id: null, nombre: "" };
+          render();
+        });
+
+        document.querySelectorAll("[data-mover-mod]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = Number(btn.getAttribute("data-mover-mod"));
+            var dir = Number(btn.getAttribute("data-dir"));
+            var idx = estado.modelos.findIndex(function (m) { return m.id === id; });
+            var dst = idx + dir;
+            if (idx === -1 || dst < 0 || dst >= estado.modelos.length) return;
+            var tmp = estado.modelos[idx].orden;
+            estado.modelos[idx].orden = estado.modelos[dst].orden;
+            estado.modelos[dst].orden = tmp;
+            ordenarLista();
+            ProtoDatos.guardarEstado(estado);
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-toggle-mod]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            avisoError = "";
+            var id = Number(btn.getAttribute("data-toggle-mod"));
+            var mod = estado.modelos.find(function (m) { return m.id === id; });
+            if (mod) {
+              mod.activo = !mod.activo;
+              ProtoDatos.guardarEstado(estado);
+              render();
+              ProtoUI.mostrarAviso("Cambios guardados");
+            }
+          });
+        });
+
+        document.querySelectorAll("[data-editar-mod]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            avisoError = "";
+            var id = Number(btn.getAttribute("data-editar-mod"));
+            var mod = estado.modelos.find(function (m) { return m.id === id; });
+            if (mod) {
+              modalModelo = { id: mod.id, nombre: mod.nombre };
+              render();
+            }
+          });
+        });
+
+        document.querySelectorAll("[data-borrar-mod]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = Number(btn.getAttribute("data-borrar-mod"));
+            var mod = estado.modelos.find(function (m) { return m.id === id; });
+            if (!mod) return;
+            var cant = contarEquipos(id);
+            if (cant > 0) {
+              avisoError = 'No se puede eliminar "' + mod.nombre + '" porque tiene ' + cant +
+                (cant === 1 ? " equipo asociado" : " equipos asociados") + ". Desactívalo en su lugar.";
+              render();
+              return;
+            }
+            avisoError = "";
+            estado.modelos = estado.modelos.filter(function (m) { return m.id !== id; });
+            ProtoDatos.guardarEstado(estado);
+            render();
+            ProtoUI.mostrarAviso("Modelo eliminado.");
+          });
+        });
+
+        if (modalModelo) {
+          var cerrar = function () { modalModelo = null; render(); };
+          document.getElementById("btnCerrarModalModelo").addEventListener("click", cerrar);
+          document.getElementById("btnCancelarModelo").addEventListener("click", cerrar);
+          document.getElementById("formModelo").addEventListener("submit", function (e) {
+            e.preventDefault();
+            var nombre = document.getElementById("inputNombreModelo").value.trim();
+            if (!nombre) {
+              ProtoUI.mostrarAviso("Escribe el nombre del modelo.");
+              return;
+            }
+            var repetido = estado.modelos.find(function (m) {
+              return m.id !== modalModelo.id && m.nombre.toLowerCase() === nombre.toLowerCase();
+            });
+            if (repetido) {
+              ProtoUI.mostrarAviso("Ya existe un modelo con ese nombre.");
+              return;
+            }
+            if (modalModelo.id) {
+              var mod = estado.modelos.find(function (m) { return m.id === modalModelo.id; });
+              if (mod) mod.nombre = nombre;
+            } else {
+              var maxId = estado.modelos.reduce(function (acc, m) { return Math.max(acc, m.id); }, 0);
+              estado.modelos.unshift({ id: maxId + 1, nombre: nombre, orden: 0, activo: true });
+            }
+            modalModelo = null;
+            ordenarLista();
+            ProtoDatos.guardarEstado(estado);
+            render();
+            ProtoUI.mostrarAviso("Cambios guardados");
+          });
+        }
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>

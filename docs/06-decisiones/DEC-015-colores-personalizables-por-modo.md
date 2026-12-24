@@ -1,6 +1,6 @@
 # DEC-015 — Colores personalizables por modo y ajustes de paleta
 
-- **Estado:** Aceptada (fórmula de colores derivados ⚠️ [P-12](../07-pendientes/pendientes.md#p-12); sombra de modales ⚠️ [P-02](../07-pendientes/pendientes.md#p-02))
+- **Estado:** Aceptada ([P-12](../07-pendientes/pendientes.md#p-12) y [P-02](../07-pendientes/pendientes.md#p-02) cerrados)
 - **Fecha:** 2026-12-10
 - **Aprobada por:** dueño, 2026-12-10
 
@@ -34,5 +34,5 @@ El contexto v5 define 4 colores editables en **Mi tienda** (header, fondo, tarje
 
 ## Consecuencias
 - 8 columnas de color en la tabla `tienda`.
-- Hay que definir y probar la fórmula de colores derivados ([P-12](../07-pendientes/pendientes.md#p-12)).
+- Fórmula de colores derivados definida ([P-12](../07-pendientes/pendientes.md#p-12)).
 - Valores completos en [sistema-visual.md](../02-diseno/sistema-visual.md).

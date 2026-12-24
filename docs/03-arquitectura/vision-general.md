@@ -1,6 +1,6 @@
 # Arquitectura — visión general
 
-> Última actualización: 2026-12-10
+> Última actualización: 2026-12-22
 
 ## 1. Componentes
 
@@ -10,7 +10,7 @@ flowchart LR
     subgraph Vercel["Vercel (plan gratis)"]
         N["Next.js 16<br/>carpeta frontend/"]
     end
-    subgraph Railway["Railway ⚠️ etapa inicial"]
+    subgraph Render["Render"]
         A["API .NET 10<br/>carpeta backend/ (Docker)"]
         P[("PostgreSQL 17")]
     end
@@ -28,7 +28,7 @@ flowchart LR
 | Componente | Responsabilidad |
 |---|---|
 | **Next.js (Vercel)** | Renderiza el catálogo público (con metadatos para compartir) y el panel. Reenvía `/backend/*` a la API para que todo sea **mismo origen** (la cookie de sesión es propia del dominio de Vercel). |
-| **API .NET (Railway)** | Reglas de negocio, validación, autenticación, persistencia, firma de subidas a Cloudinary. Publica el contrato OpenAPI. |
+| **API .NET (Render)** | Reglas de negocio, validación, autenticación, persistencia, firma de subidas a Cloudinary. Publica el contrato OpenAPI. |
 | **PostgreSQL** | Equipos, fotos (solo `public_id`), modelos, tienda y usuario. |
 | **Cloudinary** | Guarda las fotos y las entrega optimizadas. Las fotos **no pasan** por Vercel ni por la API. |
 | **WhatsApp** | Cierre de la venta. Solo se usa el link `https://wa.me/<numero>?text=<mensaje>`. |

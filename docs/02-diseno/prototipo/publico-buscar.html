@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Buscar · Manzana Shop (Prototipo)</title>
+  <link rel="stylesheet" href="compartido/estilos.css">
+  <script defer src="compartido/datos.js"></script>
+  <script defer src="compartido/ui.js"></script>
+</head>
+<body class="con-barra-inferior">
+  <div id="app"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var estado = ProtoDatos.cargarEstado();
+      ProtoUI.aplicarTemaYColores(estado.tienda);
+
+      var filtros = {
+        q: "",
+        modeloId: "",
+        capacidadGb: "",
+        condicion: "",
+        rangoPrecio: "",
+        bateriaMin: ""
+      };
+      var filtrosAbiertos = true;
+
+      function contarFiltrosPanel() {
+        var n = 0;
+        if (filtros.modeloId) n++;
+        if (filtros.capacidadGb) n++;
+        if (filtros.condicion) n++;
+        if (filtros.rangoPrecio) n++;
+        if (filtros.bateriaMin) n++;
+        return n;
+      }
+
+      function obtenerChipsActivos() {
+        var chips = [];
+        if (filtros.q.trim()) {
+          chips.push({ clave: "q", texto: 'Texto: "' + filtros.q.trim() + '"' });
+        }
+        if (filtros.modeloId) {
+          chips.push({ clave: "modeloId", texto: ProtoDatos.obtenerNombreModelo(estado, filtros.modeloId) });
+        }
+        if (filtros.capacidadGb) {
+          chips.push({ clave: "capacidadGb", texto: ProtoDatos.formatearCapacidad(filtros.capacidadGb) });
+        }
+        if (filtros.condicion) {
+          chips.push({ clave: "condicion", texto: ProtoDatos.etiquetaCondicion(filtros.condicion) });
+        }
+        if (filtros.rangoPrecio) {
+          var rango = ProtoDatos.RANGOS_PRECIO.find(function (r) { return r.id === filtros.rangoPrecio; });
+          if (rango) {
+            chips.push({ clave: "rangoPrecio", texto: ProtoDatos.obtenerEtiquetaRangoPrecio(rango, estado.tienda) });
+          }
+        }
+        if (filtros.bateriaMin) {
+          chips.push({ clave: "bateriaMin", texto: "Batería " + filtros.bateriaMin + "%+" });
+        }
+        return chips;
+      }
+
+      function filtrarEquipos() {
+        var equipos = ProtoDatos.obtenerEquiposPublicos(estado);
+        var q = ProtoDatos.normalizarTexto(filtros.q);
+        var rango = ProtoDatos.RANGOS_PRECIO.find(function (r) { return r.id === filtros.rangoPrecio; }) || null;
+
+        return equipos.filter(function (eq) {
+          if (q) {
+            var texto = ProtoDatos.normalizarTexto(eq.modelo + " " + eq.color);
+            if (texto.indexOf(q) === -1) return false;
+          }
+          if (filtros.modeloId && eq.modeloId !== Number(filtros.modeloId)) return false;
+          if (filtros.capacidadGb && eq.capacidadGb !== Number(filtros.capacidadGb)) return false;
+          if (filtros.condicion && eq.condicion !== filtros.condicion) return false;
+          if (filtros.bateriaMin && eq.bateria < Number(filtros.bateriaMin)) return false;
+          if (rango && rango.id) {
+            if (rango.min !== null && eq.precioUsd < rango.min) return false;
+            if (rango.max !== null && eq.precioUsd > rango.max) return false;
+          }
+          return true;
+        });
+      }
+
+      function actualizarChipsYContador() {
+        var chipsCont = document.getElementById("chipsFiltrosActivos");
+        var btnToggle = document.getElementById("btnToggleFiltros");
+        var nPanel = contarFiltrosPanel();
+
+        if (btnToggle) {
+          btnToggle.innerHTML = (filtrosAbiertos ? "Ocultar filtros" : "Filtros") +
+            (nPanel > 0 ? ' <span class="contador-badge">' + nPanel + "</span>" : "");
+          btnToggle.setAttribute("aria-expanded", filtrosAbiertos ? "true" : "false");
+        }
+
+        if (!chipsCont) return;
+        var activos = obtenerChipsActivos();
+        if (!activos.length) {
+          chipsCont.innerHTML = "";
+          chipsCont.classList.add("oculto");
+          return;
+        }
+        chipsCont.classList.remove("oculto");
+        chipsCont.innerHTML = activos.map(function (c) {
+          return '<button type="button" class="chip-filtro-activo" data-quitar-filtro="' + ProtoUI.esc(c.clave) + '" aria-label="Quitar filtro ' + ProtoUI.esc(c.texto) + '">' +
+            ProtoUI.esc(c.texto) + ' <span aria-hidden="true">✕</span></button>';
+        }).join("") +
+        '<button type="button" class="chip-filtro-limpiar" id="btnQuitarTodosChips">Quitar todos</button>';
+
+        chipsCont.querySelectorAll("[data-quitar-filtro]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var clave = btn.getAttribute("data-quitar-filtro");
+            filtros[clave] = "";
+            render();
+          });
+        });
+
+        var btnTodos = document.getElementById("btnQuitarTodosChips");
+        if (btnTodos) btnTodos.addEventListener("click", limpiarFiltros);
+      }
+
+      function actualizarResultados() {
+        var contenedor = document.getElementById("resultadosBuscar");
+        var contador = document.getElementById("contadorResultados");
+        actualizarChipsYContador();
+        if (!contenedor) return;
+
+        var lista = filtrarEquipos();
+        if (contador) {
+          contador.textContent = lista.length === 1
+            ? "1 equipo encontrado"
+            : lista.length + " equipos encontrados";
+        }
+
+        if (!lista.length) {
+          contenedor.innerHTML = '<div class="panel panel-centrado">' +
+            '<p class="texto-secundario mb-12">No hay equipos con esos filtros.</p>' +
+            '<button type="button" class="btn secundario" id="btnLimpiarDesdeVacio">Quitar filtros</button>' +
+            "</div>";
+          var b = document.getElementById("btnLimpiarDesdeVacio");
+          if (b) b.addEventListener("click", limpiarFiltros);
+          return;
+        }
+
+        contenedor.innerHTML = '<div class="grilla-equipos">' +
+          lista.map(function (eq) { return ProtoUI.renderTarjetaEquipo(eq, estado.tienda); }).join("") +
+          "</div>";
+      }
+
+      function limpiarFiltros() {
+        filtros = { q: "", modeloId: "", capacidadGb: "", condicion: "", rangoPrecio: "", bateriaMin: "" };
+        render();
+      }
+
+      function ejecutarBusquedaYCerrarFiltros() {
+        var inputQ = document.getElementById("filtroQ");
+        if (inputQ) {
+          filtros.q = inputQ.value;
+          inputQ.blur();
+        }
+        filtrosAbiertos = false;
+        render();
+        var res = document.getElementById("contadorResultados");
+        if (res && res.scrollIntoView) {
+          res.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      function render() {
+        var modelosActivos = estado.modelos
+          .filter(function (m) { return m.activo; })
+          .sort(function (a, b) { return a.orden - b.orden; });
+
+        var opcionesModelo = '<option value="">Todos los modelos</option>' +
+          modelosActivos.map(function (m) {
+            return '<option value="' + m.id + '"' + (String(m.id) === filtros.modeloId ? " selected" : "") + ">" +
+              ProtoUI.esc(m.nombre) + "</option>";
+          }).join("");
+
+        var opcionesCap = '<option value="">Todas</option>' +
+          ProtoDatos.CAPACIDADES_OPCIONES.map(function (c) {
+            return '<option value="' + c + '"' + (String(c) === filtros.capacidadGb ? " selected" : "") + ">" +
+              ProtoUI.esc(ProtoDatos.formatearCapacidad(c)) + "</option>";
+          }).join("");
+
+        var opcionesCond = '<option value="">Todas</option>' +
+          ProtoDatos.CONDICIONES_OPCIONES.map(function (c) {
+            return '<option value="' + c.valor + '"' + (c.valor === filtros.condicion ? " selected" : "") + ">" +
+              ProtoUI.esc(c.etiqueta) + "</option>";
+          }).join("");
+
+        var opcionesPrecio = ProtoDatos.RANGOS_PRECIO.map(function (r) {
+          var texto = ProtoDatos.obtenerEtiquetaRangoPrecio(r, estado.tienda);
+          return '<option value="' + r.id + '"' + (r.id === filtros.rangoPrecio ? " selected" : "") + ">" +
+            ProtoUI.esc(texto) + "</option>";
+        }).join("");
+
+        var opcionesBateria = ProtoDatos.BATERIAS_MINIMAS.map(function (b) {
+          return '<option value="' + b.valor + '"' + (b.valor === filtros.bateriaMin ? " selected" : "") + ">" +
+            ProtoUI.esc(b.etiqueta) + "</option>";
+        }).join("");
+
+        var nPanel = contarFiltrosPanel();
+
+        document.getElementById("app").innerHTML =
+          ProtoUI.renderBarraProto("publico-buscar.html") +
+          ProtoUI.renderEncabezadoPublico(estado.tienda, "buscar") +
+          '<main class="contenedor">' +
+          '<section class="panel">' +
+          '<form id="formBuscar" class="busqueda-barra" role="search">' +
+          '<input id="filtroQ" class="busqueda-barra-input" type="search" value="' + ProtoUI.esc(filtros.q) + '" placeholder="Buscar modelo o color (ej. iPhone 14 azul)" aria-label="Buscar modelo o color">' +
+          '<div class="busqueda-acciones">' +
+          '<button type="submit" class="btn">Buscar</button>' +
+          '<button type="button" class="btn secundario" id="btnToggleFiltros" aria-expanded="' + (filtrosAbiertos ? "true" : "false") + '" aria-controls="panelFiltros">' +
+          (filtrosAbiertos ? "Ocultar filtros" : "Filtros") +
+          (nPanel > 0 ? ' <span class="contador-badge">' + nPanel + "</span>" : "") +
+          "</button>" +
+          "</div>" +
+          "</form>" +
+          '<div id="panelFiltros" class="panel-filtros-colapsable' + (filtrosAbiertos ? "" : " oculto") + '">' +
+          '<div class="fila-filtros">' +
+          '<div class="campo"><label for="filtroModelo">Modelo</label><select id="filtroModelo">' + opcionesModelo + "</select></div>" +
+          '<div class="campo"><label for="filtroCap">Capacidad</label><select id="filtroCap">' + opcionesCap + "</select></div>" +
+          '<div class="campo"><label for="filtroCond">Condición</label><select id="filtroCond">' + opcionesCond + "</select></div>" +
+          '<div class="campo"><label for="filtroPrecio">Rango de precio' +
+          (estado.tienda.mostrarEnBs ? " (Bs.)" : " (USD)") +
+          '</label><select id="filtroPrecio">' + opcionesPrecio + "</select></div>" +
+          '<div class="campo"><label for="filtroBateria">Batería mínima</label><select id="filtroBateria">' + opcionesBateria + "</select></div>" +
+          "</div>" +
+          (estado.tienda.mostrarEnBs
+            ? '<p class="texto-pequeno mt-0 mb-0">Precios referenciales convertidos con tipo de cambio 1 USD = ' + ProtoUI.esc(estado.tienda.tipoCambioBs) + " Bs.</p>"
+            : "") +
+          '<div class="acciones-grupo">' +
+          '<button type="button" class="btn" id="btnAplicarFiltros">Ver resultados</button>' +
+          '<button type="button" class="btn secundario" id="btnLimpiarFiltros">Quitar filtros</button>' +
+          "</div>" +
+          "</div>" +
+          "</section>" +
+          '<div id="chipsFiltrosActivos" class="chips-filtros-activos oculto" aria-label="Filtros aplicados"></div>' +
+          '<div class="resumen-linea"><span id="contadorResultados"></span></div>' +
+          '<div id="resultadosBuscar"></div>' +
+          "</main>" +
+          ProtoUI.renderBarraInferior("buscar");
+
+        ProtoUI.enlazarBarraProto("publico-buscar.html");
+
+        document.getElementById("formBuscar").addEventListener("submit", function (e) {
+          e.preventDefault();
+          ejecutarBusquedaYCerrarFiltros();
+        });
+
+        document.getElementById("btnToggleFiltros").addEventListener("click", function () {
+          filtrosAbiertos = !filtrosAbiertos;
+          var panel = document.getElementById("panelFiltros");
+          if (panel) panel.classList.toggle("oculto", !filtrosAbiertos);
+          actualizarChipsYContador();
+        });
+
+        document.getElementById("btnAplicarFiltros").addEventListener("click", ejecutarBusquedaYCerrarFiltros);
+
+        document.getElementById("filtroQ").addEventListener("input", function (e) {
+          filtros.q = e.target.value;
+          actualizarResultados();
+        });
+        document.getElementById("filtroModelo").addEventListener("change", function (e) {
+          filtros.modeloId = e.target.value;
+          actualizarResultados();
+        });
+        document.getElementById("filtroCap").addEventListener("change", function (e) {
+          filtros.capacidadGb = e.target.value;
+          actualizarResultados();
+        });
+        document.getElementById("filtroCond").addEventListener("change", function (e) {
+          filtros.condicion = e.target.value;
+          actualizarResultados();
+        });
+        document.getElementById("filtroPrecio").addEventListener("change", function (e) {
+          filtros.rangoPrecio = e.target.value;
+          actualizarResultados();
+        });
+        document.getElementById("filtroBateria").addEventListener("change", function (e) {
+          filtros.bateriaMin = e.target.value;
+          actualizarResultados();
+        });
+        document.getElementById("btnLimpiarFiltros").addEventListener("click", limpiarFiltros);
+
+        actualizarResultados();
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>

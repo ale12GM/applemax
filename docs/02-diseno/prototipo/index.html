@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Manzana Shop · Todas las pantallas (Prototipo)</title>
+  <link rel="stylesheet" href="compartido/estilos.css">
+  <script defer src="compartido/datos.js"></script>
+  <script defer src="compartido/ui.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var estado = ProtoDatos.cargarEstado();
+      ProtoUI.aplicarTemaYColores(estado.tienda);
+
+      var SECCIONES = [
+        {
+          id: "publico",
+          titulo: "Público",
+          descripcion: "Catálogo que ven los clientes. Nunca expone IMEI ni equipos vendidos.",
+          badge: "publico",
+          subsecciones: [
+            {
+              titulo: "Pantallas principales",
+              items: [
+                {
+                  archivo: "publico-inicio.html",
+                  nombre: "Inicio (Catálogo)",
+                  tipo: "Pestaña",
+                  ruta: "/",
+                  desc: "Chips de modelo, grilla responsive (2/3/4 cols), reservados al final y conmutador de vista vacía o cargando.",
+                  api: "GET /api/publico/tienda · /modelos · /equipos",
+                  dto: "TiendaPublicaDto · ModeloDto[] · TarjetaEquipoDto[]"
+                },
+                {
+                  archivo: "publico-buscar.html",
+                  nombre: "Buscar y filtros",
+                  tipo: "Pestaña",
+                  ruta: "/buscar",
+                  desc: "Texto (modelo/color) + botón Buscar que oculta filtros, filtros colapsables, chips removibles y botón Quitar filtros.",
+                  api: "GET /api/publico/equipos?q=&modelo=&capacidadGb=...",
+                  dto: "TarjetaEquipoDto[]"
+                },
+                {
+                  archivo: "publico-tienda.html",
+                  nombre: "Tienda",
+                  tipo: "Pestaña",
+                  ruta: "/tienda",
+                  desc: "Logo, nombre, descripción editable, WhatsApp y botón condicional con mensaje genérico (RF-23).",
+                  api: "GET /api/publico/tienda",
+                  dto: "TiendaPublicaDto"
+                }
+              ]
+            },
+            {
+              titulo: "Subpestañas / Detalle",
+              items: [
+                {
+                  archivo: "publico-detalle.html",
+                  nombre: "Detalle del equipo",
+                  tipo: "Subpestaña",
+                  ruta: "/equipo/[id]",
+                  desc: "Galería con miniaturas, precio en USD o Bs., especificaciones completas y botón de WhatsApp condicional.",
+                  api: "GET /api/publico/equipos/{id}",
+                  dto: "EquipoPublicoDto"
+                },
+                {
+                  archivo: "publico-detalle-no-disponible.html",
+                  nombre: "Equipo no disponible",
+                  tipo: "Estado 404",
+                  ruta: "/equipo/[id]",
+                  desc: "Aviso amable cuando el equipo está vendido o el link no existe, con enlace para volver al catálogo.",
+                  api: "404 GET /api/publico/equipos/{id}",
+                  dto: "ProblemDetails (RF-23)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "vendedor",
+          titulo: "Vendedor",
+          descripcion: "Panel privado para administrar iPhones, fotos, modelos, apariencia de la tienda y cuenta.",
+          badge: "vendedor",
+          subsecciones: [
+            {
+              titulo: "Acceso",
+              items: [
+                {
+                  archivo: "panel-iniciar-sesion.html",
+                  nombre: "Iniciar sesión",
+                  tipo: "Pantalla",
+                  ruta: "/panel/iniciar-sesion",
+                  desc: "Acceso con usuario/correo y contraseña. Simula ingreso normal, primer ingreso, error 401 y bloqueo 429.",
+                  api: "POST /api/autenticacion/iniciar-sesion",
+                  dto: "SesionDto"
+                },
+                {
+                  archivo: "panel-cambiar-credenciales.html",
+                  nombre: "Cambio obligatorio",
+                  tipo: "Subpestaña",
+                  ruta: "/panel/cambiar-credenciales",
+                  desc: "Primer ingreso obligatorio: sin chips de navegación hasta actualizar usuario y contraseña (RF-11).",
+                  api: "GET /api/autenticacion/sesion · PUT /api/panel/cuenta",
+                  dto: "SesionDto (debeCambiarContrasena)"
+                }
+              ]
+            },
+            {
+              titulo: "Gestión y subpestañas",
+              items: [
+                {
+                  archivo: "panel-equipos.html",
+                  nombre: "Equipos",
+                  tipo: "Pestaña",
+                  ruta: "/panel/equipos",
+                  desc: "Lista completa (incluye vendidos atenuados), cambio rápido de estado, acceso a Modelos, Editar y Eliminar.",
+                  api: "GET /api/panel/equipos · PATCH .../estado",
+                  dto: "EquipoPanelDto[]"
+                },
+                {
+                  archivo: "panel-equipo-formulario.html",
+                  nombre: "Agregar / Editar iPhone",
+                  tipo: "Modal",
+                  ruta: "/panel/equipos (modal)",
+                  desc: "Batería entera, lista global de colores (buscar/manual), IMEI con Luhn y ZonaFotos sin saltar arriba.",
+                  api: "POST/PUT /api/panel/equipos · /fotos*",
+                  dto: "GuardarEquipoDto · FirmaSubidaDto · FotoDto"
+                },
+                {
+                  archivo: "panel-equipo-eliminar.html",
+                  nombre: "Confirmar eliminación",
+                  tipo: "Modal",
+                  ruta: "/panel/equipos (modal)",
+                  desc: "Confirmación estándar RF-23 antes de borrar un equipo (referencia para definir P-09 sobre Cloudinary).",
+                  api: "DELETE /api/panel/equipos/{id}",
+                  dto: "204 No Content"
+                },
+                {
+                  archivo: "panel-modelos.html",
+                  nombre: "Modelos",
+                  tipo: "Subpestaña",
+                  ruta: "/panel/modelos",
+                  desc: "Agregar, renombrar, reordenar (↑/↓), activar/desactivar y regla 409 al intentar borrar un modelo con equipos.",
+                  api: "GET/POST/PUT/DELETE /api/panel/modelos",
+                  dto: "ModeloDto"
+                },
+                {
+                  archivo: "panel-mi-tienda.html",
+                  nombre: "Mi tienda",
+                  tipo: "Pestaña",
+                  ruta: "/panel/mi-tienda",
+                  desc: "Nombre, WhatsApp, logo, descripción, switches WhatsApp y Bs., tipo de cambio manual, 8 colores y copiar link.",
+                  api: "GET/PUT /api/panel/tienda · POST .../restablecer",
+                  dto: "TiendaPanelDto · ColoresModo"
+                },
+                {
+                  archivo: "panel-cuenta.html",
+                  nombre: "Cuenta",
+                  tipo: "Pestaña",
+                  ruta: "/panel/cuenta",
+                  desc: "Cambiar usuario/correo y contraseña pidiendo la actual, más botón Cerrar sesión.",
+                  api: "PUT /api/panel/cuenta · POST .../cerrar-sesion",
+                  dto: "200 / 204"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "transversal",
+          titulo: "Estados y errores (RF-23)",
+          descripcion: "Vista concentrada de estados vacíos, esqueletos de carga, spinners, errores y avisos toast.",
+          badge: "estado",
+          subsecciones: [
+            {
+              titulo: "Transversal",
+              items: [
+                {
+                  archivo: "estados-y-errores.html",
+                  nombre: "Estados vacíos, carga y errores",
+                  tipo: "Subpestaña",
+                  ruta: "transversal",
+                  desc: "Todos los mensajes estándar de RF-23, carga con esqueletos, spinner en botón y pruebas de toast.",
+                  api: "ProblemDetails (400 / 401 / 403 / 404 / 409 / 429)",
+                  dto: "RF-23"
+                }
+              ]
+            }
+          ]
+        }
+      ];
+
+      function renderTarjeta(it, badge) {
+        return '<a class="tarjeta-pantalla" href="' + ProtoUI.esc(it.archivo) + '">' +
+          '<div class="tarjeta-pantalla-top">' +
+          '<span class="etiqueta ' + (badge === "publico" ? "exito" : "suave") + '">' + ProtoUI.esc(it.tipo) + "</span>" +
+          '<span class="codigo-inline">' + ProtoUI.esc(it.ruta) + "</span>" +
+          "</div>" +
+          '<h3 class="tarjeta-pantalla-titulo">' + ProtoUI.esc(it.nombre) + "</h3>" +
+          '<p class="tarjeta-pantalla-desc">' + ProtoUI.esc(it.desc) + "</p>" +
+          '<div class="tarjeta-pantalla-meta">' +
+          "<span><b>API:</b> " + ProtoUI.esc(it.api) + "</span>" +
+          "<span><b>DTO:</b> " + ProtoUI.esc(it.dto) + "</span>" +
+          "</div>" +
+          "</a>";
+      }
+
+      function render(filtro) {
+        var q = ProtoDatos.normalizarTexto(filtro || "");
+        var total = 0;
+
+        var seccionesHtml = SECCIONES.map(function (sec) {
+          var subHtml = sec.subsecciones.map(function (sub) {
+            var filtrados = sub.items.filter(function (it) {
+              if (!q) return true;
+              var texto = ProtoDatos.normalizarTexto(
+                sec.titulo + " " + sub.titulo + " " + it.nombre + " " + it.tipo + " " + it.ruta + " " + it.desc + " " + it.api + " " + it.dto
+              );
+              return texto.indexOf(q) !== -1;
+            });
+            if (!filtrados.length) return "";
+            total += filtrados.length;
+            return '<h3 class="subseccion-indice-titulo">' + ProtoUI.esc(sub.titulo) + "</h3>" +
+              '<div class="grilla-indice">' +
+              filtrados.map(function (it) { return renderTarjeta(it, sec.badge); }).join("") +
+              "</div>";
+          }).join("");
+
+          if (!subHtml) return "";
+          return '<section class="seccion-indice" id="sec-' + sec.id + '">' +
+            '<div class="seccion-indice-cabecera">' +
+            "<h2>" + ProtoUI.esc(sec.titulo) + "</h2>" +
+            '<span class="texto-pequeno">' + ProtoUI.esc(sec.descripcion) + "</span>" +
+            "</div>" +
+            subHtml +
+            "</section>";
+        }).join("");
+
+        if (!seccionesHtml) {
+          seccionesHtml = '<div class="panel panel-centrado"><p class="texto-secundario mb-0">No se encontraron pantallas con ese filtro.</p></div>';
+        }
+
+        var esOscuro = document.documentElement.getAttribute("data-tema") === "oscuro";
+        var app = document.getElementById("app");
+        app.innerHTML =
+          ProtoUI.renderBarraProto("index.html") +
+          '<header class="encabezado"><div class="encabezado-interior">' +
+          ProtoUI.renderLogo(estado.tienda, false) +
+          '<h1 class="encabezado-titulo">' + ProtoUI.esc(estado.tienda.nombre) + " · Prototipo</h1>" +
+          '<button type="button" class="btn-icono" data-proto-tema="1" aria-label="Cambiar modo de color">' +
+          ProtoUI.icono(esOscuro ? "sol" : "luna", 22) + "</button>" +
+          "</div></header>" +
+          '<main class="contenedor">' +
+          '<section class="indice-hero">' +
+          '<div>' +
+          '<h1 style="margin-bottom:6px;">Todas las pantallas del prototipo</h1>' +
+          '<p class="texto-pequeno mb-0">Selecciona cualquier pestaña o subpestaña para probarla en vivo (responsive en celular, tablet y PC). Los cambios hechos en Mi tienda, Equipos o Modelos se guardan en este navegador para probar el flujo completo entre vistas.</p>' +
+          "</div>" +
+          '<div class="indice-controles">' +
+          '<div class="indice-buscador"><input id="filtroPantallas" type="search" value="' + ProtoUI.esc(filtro || "") + '" placeholder="Filtrar pantalla, ruta, DTO o endpoint (ej. buscar, modelos, IMEI)..."></div>' +
+          '<a class="chip" href="#sec-publico">Público</a>' +
+          '<a class="chip" href="#sec-vendedor">Vendedor</a>' +
+          '<a class="chip" href="#sec-transversal">Estados</a>' +
+          "</div>" +
+          '<div class="acciones-grupo">' +
+          '<button type="button" class="btn secundario" id="btnToggleBs">' +
+          (estado.tienda.mostrarEnBs ? "Precios: Bs. (" + estado.tienda.tipoCambioBs + ")" : "Precios: USD") +
+          "</button>" +
+          '<button type="button" class="btn secundario" id="btnToggleWa">' +
+          (estado.tienda.mostrarWhatsapp ? "Botón WhatsApp: Activado" : "Botón WhatsApp: Oculto") +
+          "</button>" +
+          '<button type="button" class="btn secundario" id="btnResetDemo">Restablecer datos demo</button>' +
+          '<a class="btn secundario" href="prototipo.html">Ver prototipo original</a>' +
+          '<span class="texto-pequeno" style="margin-left:auto;">' + total + " vistas mostradas</span>" +
+          "</div>" +
+          "</section>" +
+          seccionesHtml +
+          "</main>";
+
+        ProtoUI.enlazarBarraProto("index.html");
+
+        var input = document.getElementById("filtroPantallas");
+        if (input) {
+          input.addEventListener("input", function () {
+            var pos = input.selectionStart;
+            render(input.value);
+            var nuevoInput = document.getElementById("filtroPantallas");
+            if (nuevoInput) {
+              nuevoInput.focus();
+              try { nuevoInput.setSelectionRange(pos, pos); } catch (_e) {}
+            }
+          });
+        }
+
+        var btnBs = document.getElementById("btnToggleBs");
+        if (btnBs) {
+          btnBs.addEventListener("click", function () {
+            estado.tienda.mostrarEnBs = !estado.tienda.mostrarEnBs;
+            if (estado.tienda.mostrarEnBs && !estado.tienda.tipoCambioBs) {
+              estado.tienda.tipoCambioBs = 6.96;
+            }
+            ProtoDatos.guardarEstado(estado);
+            render(filtro);
+            ProtoUI.mostrarAviso(estado.tienda.mostrarEnBs ? "Precios ahora se muestran en Bs." : "Precios ahora se muestran en USD.");
+          });
+        }
+
+        var btnWa = document.getElementById("btnToggleWa");
+        if (btnWa) {
+          btnWa.addEventListener("click", function () {
+            estado.tienda.mostrarWhatsapp = !estado.tienda.mostrarWhatsapp;
+            ProtoDatos.guardarEstado(estado);
+            render(filtro);
+            ProtoUI.mostrarAviso(estado.tienda.mostrarWhatsapp ? "Botón de WhatsApp activado." : "Botón de WhatsApp oculto en público.");
+          });
+        }
+
+        var btnReset = document.getElementById("btnResetDemo");
+        if (btnReset) {
+          btnReset.addEventListener("click", function () {
+            estado = ProtoDatos.restablecerDatosDemo();
+            ProtoUI.aplicarTemaYColores(estado.tienda);
+            render("");
+            ProtoUI.mostrarAviso("Datos demo restablecidos.");
+          });
+        }
+      }
+
+      render("");
+    });
+  </script>
+</body>
+</html>

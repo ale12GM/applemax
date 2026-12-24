@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Iniciar sesión · Panel · Manzana Shop (Prototipo)</title>
+  <link rel="stylesheet" href="compartido/estilos.css">
+  <script defer src="compartido/datos.js"></script>
+  <script defer src="compartido/ui.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var estado = ProtoDatos.cargarEstado();
+      ProtoUI.aplicarTemaYColores(estado.tienda);
+
+      var errorMensaje = "";
+      var tipoError = "";
+      var usuarioVal = estado.usuario.usuario || "";
+
+      function render() {
+        var esOscuro = document.documentElement.getAttribute("data-tema") === "oscuro";
+        document.getElementById("app").innerHTML =
+          ProtoUI.renderBarraProto("panel-iniciar-sesion.html") +
+          '<header class="encabezado"><div class="encabezado-interior">' +
+          ProtoUI.renderLogo(estado.tienda, false) +
+          '<h1 class="encabezado-titulo">Panel · ' + ProtoUI.esc(estado.tienda.nombre) + "</h1>" +
+          '<button type="button" class="btn-icono" data-proto-tema="1" aria-label="Cambiar modo de color">' +
+          ProtoUI.icono(esOscuro ? "sol" : "luna", 22) + "</button>" +
+          "</div></header>" +
+          '<main class="contenedor-estrecho">' +
+          '<section class="panel" style="padding:24px;">' +
+          '<div class="texto-centro mb-16">' +
+          ProtoUI.renderLogo(estado.tienda, true) +
+          '<h2 class="mt-0 mb-0" style="font-size:20px;">Iniciar sesión</h2>' +
+          '<p class="texto-pequeno mt-0 mb-0">Acceso privado del vendedor</p>' +
+          "</div>" +
+          (errorMensaje
+            ? '<div class="alerta ' + (tipoError === "429" ? "advertencia" : "error") + ' mb-16" role="alert">' +
+              ProtoUI.icono("alerta", 18) + "<span>" + ProtoUI.esc(errorMensaje) + "</span></div>"
+            : "") +
+          '<form id="formLogin" class="formulario" novalidate>' +
+          '<div class="campo">' +
+          '<label for="loginUsuario">Usuario o correo</label>' +
+          '<input id="loginUsuario" type="text" autocomplete="username" value="' + ProtoUI.esc(usuarioVal) + '" placeholder="admin@manzanashop.com">' +
+          "</div>" +
+          '<div class="campo">' +
+          '<label for="loginPass">Contraseña</label>' +
+          '<input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••">' +
+          "</div>" +
+          '<button type="submit" class="btn ancho-completo">Entrar</button>' +
+          "</form>" +
+          "</section>" +
+          '<section class="panel formulario">' +
+          '<p class="texto-pequeno mt-0 mb-0"><b>Simulaciones rápidas de demo</b> (para validar respuestas de la API):</p>' +
+          '<div class="acciones-grupo">' +
+          '<a href="panel-equipos.html" class="btn secundario">Ingreso normal</a>' +
+          '<a href="panel-cambiar-credenciales.html" class="btn secundario">1.er ingreso obligatorio</a>' +
+          '<button type="button" class="btn secundario" id="btnSim401">Credenciales incorrectas</button>' +
+          '<button type="button" class="btn secundario" id="btnSim429">Demasiados intentos</button>' +
+          "</div>" +
+          "</section>" +
+          "</main>";
+
+        ProtoUI.enlazarBarraProto("panel-iniciar-sesion.html");
+
+        document.getElementById("formLogin").addEventListener("submit", function (e) {
+          e.preventDefault();
+          usuarioVal = document.getElementById("loginUsuario").value.trim();
+          var pass = document.getElementById("loginPass").value;
+          if (!usuarioVal || !pass) {
+            errorMensaje = "Usuario o contraseña incorrectos.";
+            tipoError = "401";
+            render();
+            return;
+          }
+          if (estado.usuario.debeCambiarContrasena) {
+            window.location.href = "panel-cambiar-credenciales.html";
+          } else {
+            window.location.href = "panel-equipos.html";
+          }
+        });
+
+        document.getElementById("btnSim401").addEventListener("click", function () {
+          errorMensaje = "Usuario o contraseña incorrectos.";
+          tipoError = "401";
+          render();
+        });
+
+        document.getElementById("btnSim429").addEventListener("click", function () {
+          errorMensaje = "Hiciste demasiados intentos. Espera un minuto e intenta de nuevo.";
+          tipoError = "429";
+          render();
+        });
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>

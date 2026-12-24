@@ -1,6 +1,6 @@
 # DEC-009 — Railway para backend y base de datos en la etapa inicial
 
-- **Estado:** Aceptada (para la etapa inicial; producción definitiva ⚠️ [P-01](../07-pendientes/pendientes.md#p-01))
+- **Estado:** Reemplazada por [DEC-022](DEC-022-render-backend.md)
 - **Fecha:** 2026-12-10
 - **Aprobada por:** dueño, 2026-12-10
 

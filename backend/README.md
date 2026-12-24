@@ -2,14 +2,14 @@
 
 API REST en **.NET 10** (C# 14, ASP.NET Core minimal APIs, EF Core 10 + Npgsql) sobre **PostgreSQL 17**.
 
-> Última actualización: 2026-12-10 · Estado: 🟡 sin código todavía.
+> Última actualización: 2026-12-24 · Estado: 🟢 Parte 1 completada (estructura base, BD + migración inicial y autenticación/cuenta).
 
 ## Estructura prevista
 
 ```
 backend/
 ├─ ManzanaShop.slnx
-├─ Dockerfile                       Imagen para Railway
+├─ Dockerfile                       Imagen para Render
 ├─ src/
 │  └─ ManzanaShop.Api/
 │     ├─ Program.cs
@@ -28,11 +28,13 @@ backend/
    └─ ManzanaShop.Api.Pruebas/      xUnit + WebApplicationFactory contra PostgreSQL local
 ```
 
-## Cómo se ejecutará
+## Cómo se ejecuta
 
 ```powershell
 cd backend
+dotnet build                                  # compila y regenera ../contratos/openapi.json
 dotnet run --project src/ManzanaShop.Api      # http://localhost:5080
+dotnet run --project src/ManzanaShop.Api -- generar-hash
 dotnet test                                   # usa la base manzana_shop_pruebas
 ```
 

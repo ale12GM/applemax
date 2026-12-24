@@ -1,6 +1,6 @@
 # DEC-004 — Base de datos PostgreSQL 17
 
-- **Estado:** Aceptada (la versión exacta en Railway queda ⚠️ [P-15](../07-pendientes/pendientes.md#p-15))
+- **Estado:** Aceptada ([P-15](../07-pendientes/pendientes.md#p-15) cerrado: PostgreSQL 17 si está disponible; si no, versión compatible con Npgsql)
 - **Fecha:** 2026-12-09
 - **Aprobada por:** dueño (contexto v5)
 
@@ -11,7 +11,7 @@ Los datos son relacionales y pequeños: equipos, fotos, modelos, tienda y un usu
 **PostgreSQL 17** (o la versión que ofrezca el hosting). En desarrollo, el PostgreSQL 17.4 ya instalado en la PC del dueño.
 
 ## Razón / detalle
-- Relacional, robusto, gratuito y disponible en casi todos los hostings (Railway incluido).
+- Relacional, robusto, gratuito y disponible en casi todos los hostings (Render incluido).
 - Proveedor Npgsql maduro para EF Core.
 - El dueño ya lo tiene instalado y funcionando.
 

@@ -1,6 +1,6 @@
 # API
 
-> Última actualización: 2026-12-10
+> Última actualización: 2026-12-22
 >
 > Diseño de endpoints y DTOs confirmado ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)). Al implementarse, la fuente de verdad será `contratos/openapi.json` y este documento se mantiene sincronizado ([reglas](../README.md#reglas-de-mantenimiento)).
 
@@ -27,25 +27,25 @@
 | 401 | Sin sesión |
 | 403 | Sesión con cambio de contraseña obligatorio pendiente |
 | 404 | No existe (o vendido, en la API pública) |
-| 409 | Conflicto (código interno repetido, modelo con equipos) |
+| 409 | Conflicto (modelo con equipos asociados) |
 | 429 | Demasiados intentos de inicio de sesión |
 
 ## 2. Endpoints públicos (sin sesión)
 
-Nunca devuelven `imei`, `codigoInterno` ni equipos vendidos.
+Nunca devuelven `imei` ni equipos vendidos.
 
 | Método | Ruta | Descripción | Respuesta |
 |---|---|---|---|
-| GET | `/api/publico/tienda` | Nombre, descripción, WhatsApp, logo, colores y tema. | `TiendaPublicaDto` |
-| GET | `/api/publico/equipos` | Catálogo. Filtros: `modelo` (id), `capacidadGb`, `condicion`, `precioMax`, `q` (texto en modelo y color). | `TarjetaEquipoDto[]` |
+| GET | `/api/publico/tienda` | Nombre, descripción, WhatsApp, logo, opciones de visualización (WhatsApp y moneda en Bs.), colores y tema. | `TiendaPublicaDto` |
+| GET | `/api/publico/equipos` | Catálogo (más recientes primero; reservados al final). Filtros: `modelo` (id), `capacidadGb`, `condicion`, `precioMin`, `precioMax`, `bateriaMin`, `q` (texto en modelo y color). | `TarjetaEquipoDto[]` |
 | GET | `/api/publico/equipos/{id}` | Detalle. 404 si no existe o está vendido. | `EquipoPublicoDto` |
-| GET | `/api/publico/modelos` | Modelos para los chips ⚠️ [P-11](../07-pendientes/pendientes.md#p-11). | `ModeloDto[]` |
+| GET | `/api/publico/modelos` | Solo modelos activos con equipos visibles (Inicio agrupa por generación; Buscar lista modelos específicos). | `ModeloDto[]` |
 
 ## 3. Autenticación
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/api/autenticacion/iniciar-sesion` | `{ usuario, contrasena }` → crea la cookie. Responde `SesionDto`. |
+| POST | `/api/autenticacion/iniciar-sesion` | `{ usuario, contrasena }` → emite JWT (30 días) en cookie `HttpOnly`. Responde `SesionDto`. 5 intentos fallidos bloquean 3 min. |
 | POST | `/api/autenticacion/cerrar-sesion` | Borra la cookie. |
 | GET | `/api/autenticacion/sesion` | `SesionDto` `{ usuario, debeCambiarContrasena }` o 401. |
 
@@ -58,11 +58,11 @@ Si `debeCambiarContrasena = true`, todos responden 403 excepto `PUT /api/panel/c
 | Método | Ruta | Descripción | Cuerpo / Respuesta |
 |---|---|---|---|
 | GET | `/api/panel/equipos` | Todos, incluidos vendidos. | `EquipoPanelDto[]` |
-| GET | `/api/panel/equipos/{id}` | Un equipo con IMEI y código. | `EquipoPanelDto` |
+| GET | `/api/panel/equipos/{id}` | Un equipo con IMEI. | `EquipoPanelDto` |
 | POST | `/api/panel/equipos` | Crear. | `GuardarEquipoDto` → `EquipoPanelDto` (201) |
 | PUT | `/api/panel/equipos/{id}` | Editar. | `GuardarEquipoDto` → `EquipoPanelDto` |
 | PATCH | `/api/panel/equipos/{id}/estado` | Cambio rápido de estado. | `{ estado }` → 204 |
-| DELETE | `/api/panel/equipos/{id}` | Eliminar ⚠️ [P-09](../07-pendientes/pendientes.md#p-09). | 204 |
+| DELETE | `/api/panel/equipos/{id}` | Borrado definitivo del equipo y sus fotos en Cloudinary. | 204 |
 
 ### Fotos
 
@@ -87,14 +87,15 @@ Si `debeCambiarContrasena = true`, todos responden 403 excepto `PUT /api/panel/c
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/panel/tienda` | `TiendaPanelDto`. |
-| PUT | `/api/panel/tienda` | Actualizar nombre, descripción, WhatsApp, logo, tema y los 8 colores. |
+| PUT | `/api/panel/tienda` | Actualizar nombre, descripción, WhatsApp, logo, `mostrarWhatsapp`, `mostrarEnBs`, `tipoCambioBs` (obligatorio > 0 si `mostrarEnBs = true`), tema y los 8 colores. |
 | POST | `/api/panel/tienda/colores/restablecer` | `{ modo: "claro" \| "oscuro" }` → vuelve a los predeterminados de ese modo. |
 
-### Cuenta
+### Cuenta y uso de Cloudinary
 
 | Método | Ruta | Descripción |
 |---|---|---|
 | PUT | `/api/panel/cuenta` | `{ contrasenaActual, usuarioNuevo, contrasenaNueva }`. Pone `debeCambiarContrasena = false`. |
+| GET | `/api/panel/cloudinary/uso` | Uso mensual del plan de Cloudinary (`creditosUsados`, `creditosLimite`, `porcentaje`, `almacenamientoBytes`, `anchoBandaBytes`, `transformaciones`) para mostrarlo en Cuenta. |
 
 ## 5. DTOs principales
 
@@ -112,7 +113,7 @@ type EquipoPublicoDto = TarjetaEquipoDto & {
 
 type EquipoPanelDto = Omit<EquipoPublicoDto, "estado"> & {
   modeloId: number; estado: "disponible" | "reservado" | "vendido";
-  codigoInterno: string | null; imei: string | null;
+  imei: string | null;
   creadoEn: string; actualizadoEn: string;
 };
 
@@ -120,7 +121,7 @@ type GuardarEquipoDto = {
   modeloId: number; capacidadGb: number; color: string; precioUsd: number;
   condicion: "nuevo" | "seminuevo" | "usado"; bateria: number;
   piezasCambiadas?: string; descripcion?: string;
-  codigoInterno?: string; imei?: string;
+  imei?: string;
 };
 
 type FotoDto = { id: string; publicId: string; orden: number; ancho: number; alto: number };
@@ -129,12 +130,18 @@ type FirmaSubidaDto = { cloudName: string; apiKey: string; timestamp: number; fi
 
 type TiendaPublicaDto = {
   nombre: string; descripcion: string | null; whatsapp: string; logoPublicId: string | null;
+  mostrarWhatsapp: boolean; mostrarEnBs: boolean; tipoCambioBs: number | null;
   temaPredeterminado: "sistema" | "claro" | "oscuro";
   colores: { claro: ColoresModo; oscuro: ColoresModo };
 };
 type ColoresModo = { header: string; fondo: string; tarjeta: string; acento: string };
 
 type SesionDto = { usuario: string; debeCambiarContrasena: boolean };
+
+type UsoCloudinaryDto = {
+  creditosUsados: number; creditosLimite: number; porcentaje: number;
+  almacenamientoBytes: number; anchoBandaBytes: number; transformaciones: number;
+};
 ```
 
 ## 6. OpenAPI

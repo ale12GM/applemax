@@ -34,3 +34,7 @@ backend/**/obj/
 backend/**/TestResults/
 backend/**/appsettings.*.local.json
 *.nupkg
+
+# ===== Graphify =====
+graphify-out/
+**/graphify-out/

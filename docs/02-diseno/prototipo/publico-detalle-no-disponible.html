@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Equipo no disponible · Manzana Shop (Prototipo)</title>
+  <link rel="stylesheet" href="compartido/estilos.css">
+  <script defer src="compartido/datos.js"></script>
+  <script defer src="compartido/ui.js"></script>
+</head>
+<body class="con-barra-inferior">
+  <div id="app"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var estado = ProtoDatos.cargarEstado();
+      ProtoUI.aplicarTemaYColores(estado.tienda);
+
+      document.getElementById("app").innerHTML =
+        ProtoUI.renderBarraProto("publico-detalle-no-disponible.html") +
+        ProtoUI.renderEncabezadoPublico(estado.tienda, "inicio") +
+        '<main class="contenedor">' +
+        '<section class="panel panel-centrado" style="padding:32px 20px;margin-top:24px;">' +
+        '<div style="display:inline-grid;place-items:center;width:56px;height:56px;border-radius:9999px;background:var(--color-superficie-suave);margin-bottom:14px;">' +
+        ProtoUI.icono("alerta", 26) +
+        "</div>" +
+        '<h2 class="mt-0" style="font-size:20px;margin-bottom:8px;">Este equipo ya no está disponible.</h2>' +
+        '<p class="texto-pequeno" style="margin:0 auto 20px;max-width:340px;">Puede haber sido vendido o el enlace ya no existe. Revisa los demás equipos disponibles en el catálogo.</p>' +
+        '<a href="publico-inicio.html" class="btn">Volver al catálogo</a>' +
+        "</section>" +
+        "</main>" +
+        ProtoUI.renderBarraInferior("inicio");
+
+      ProtoUI.enlazarBarraProto("publico-detalle-no-disponible.html");
+    });
+  </script>
+</body>
+</html>

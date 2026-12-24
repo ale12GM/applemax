@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Estados y errores · Manzana Shop (Prototipo)</title>
+  <link rel="stylesheet" href="compartido/estilos.css">
+  <script defer src="compartido/datos.js"></script>
+  <script defer src="compartido/ui.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var estado = ProtoDatos.cargarEstado();
+      ProtoUI.aplicarTemaYColores(estado.tienda);
+
+      var esOscuro = document.documentElement.getAttribute("data-tema") === "oscuro";
+
+      document.getElementById("app").innerHTML =
+        ProtoUI.renderBarraProto("estados-y-errores.html") +
+        '<header class="encabezado"><div class="encabezado-interior">' +
+        ProtoUI.renderLogo(estado.tienda, false) +
+        '<h1 class="encabezado-titulo">Estados y errores (RF-23)</h1>' +
+        '<button type="button" class="btn-icono" data-proto-tema="1" aria-label="Cambiar modo de color">' +
+        ProtoUI.icono(esOscuro ? "sol" : "luna", 22) + "</button>" +
+        "</div></header>" +
+        '<main class="contenedor">' +
+        '<section class="panel">' +
+        '<h2 class="mt-0 mb-12" style="font-size:18px;">1. Cargando (esqueletos y spinner)</h2>' +
+        '<div class="acciones-grupo mb-16">' +
+        '<button type="button" class="btn" disabled><span class="spinner" aria-hidden="true"></span> Guardando…</button>' +
+        '<button type="button" class="btn secundario" disabled><span class="spinner" aria-hidden="true"></span> Subiendo foto…</button>' +
+        "</div>" +
+        ProtoUI.renderEsqueletosGrilla(4) +
+        "</section>" +
+        '<section class="panel">' +
+        '<h2 class="mt-0 mb-12" style="font-size:18px;">2. Estados vacíos (catálogo y filtros)</h2>' +
+        '<div class="fila-dos">' +
+        '<div class="alerta" style="justify-content:center;text-align:center;min-height:80px;align-items:center;">' +
+        '<div><b class="texto-pequeno">Catálogo vacío</b><p class="mt-0 mb-0">Por ahora no hay equipos disponibles. Vuelve pronto.</p></div>' +
+        "</div>" +
+        '<div class="alerta" style="justify-content:center;text-align:center;min-height:80px;align-items:center;">' +
+        '<div><b class="texto-pequeno">Sin resultados (filtros/búsqueda)</b><p class="mt-0 mb-0">No hay equipos con esos filtros.</p></div>' +
+        "</div>" +
+        "</div>" +
+        "</section>" +
+        '<section class="panel formulario">' +
+        '<h2 class="mt-0 mb-0" style="font-size:18px;">3. Equipo vendido o inexistente</h2>' +
+        '<div class="alerta" style="flex-direction:column;align-items:center;text-align:center;padding:20px;">' +
+        '<p class="mt-0 mb-12"><b>Este equipo ya no está disponible.</b></p>' +
+        '<a href="publico-inicio.html" class="btn">Volver al catálogo</a>' +
+        "</div>" +
+        "</section>" +
+        '<section class="panel formulario">' +
+        '<h2 class="mt-0 mb-0" style="font-size:18px;">4. Mensajes de error para el usuario</h2>' +
+        '<div class="alerta error">' + ProtoUI.icono("alerta", 18) +
+        '<span><b>Inicio de sesión fallido:</b> Usuario o contraseña incorrectos.</span></div>' +
+        '<div class="alerta error">' + ProtoUI.icono("alerta", 18) +
+        '<span>No se pudo conectar. Intenta de nuevo.</span></div>' +
+        '<div class="alerta error">' + ProtoUI.icono("alerta", 18) +
+        '<span>Ocurrió un error inesperado. Intenta de nuevo.</span></div>' +
+        '<div class="alerta advertencia">' + ProtoUI.icono("alerta", 18) +
+        '<span>Hiciste demasiados intentos. Espera un minuto e intenta de nuevo.</span></div>' +
+        '<div class="alerta advertencia">' + ProtoUI.icono("alerta", 18) +
+        '<span>No se puede eliminar este modelo porque tiene equipos asociados. Desactívalo en su lugar.</span></div>' +
+        "</section>" +
+        '<section class="panel formulario">' +
+        '<h2 class="mt-0 mb-0" style="font-size:18px;">5. Avisos temporales (toast) y confirmación</h2>' +
+        '<div class="acciones-grupo">' +
+        '<button type="button" class="btn" id="btnToastGuardado">Probar "Cambios guardados"</button>' +
+        '<button type="button" class="btn secundario" id="btnToastLink">Probar "Link copiado"</button>' +
+        '<a href="panel-equipo-eliminar.html" class="btn peligro-borde">Ver modal "¿Eliminar este iPhone?…"</a>' +
+        "</div>" +
+        "</section>" +
+        "</main>";
+
+      ProtoUI.enlazarBarraProto("estados-y-errores.html");
+
+      document.getElementById("btnToastGuardado").addEventListener("click", function () {
+        ProtoUI.mostrarAviso("Cambios guardados");
+      });
+      document.getElementById("btnToastLink").addEventListener("click", function () {
+        ProtoUI.mostrarAviso("Link copiado");
+      });
+    });
+  </script>
+</body>
+</html>

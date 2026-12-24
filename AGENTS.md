@@ -2,7 +2,7 @@
 
 Instrucciones para asistentes de IA (Antigravity, Copilot, Cursor, Claude, etc.) y para cualquier persona que trabaje en este repositorio. **Leer completo antes de hacer cambios.**
 
-> Última actualización: 2026-12-10
+> Última actualización: 2026-12-22
 
 ## 1. Qué es el proyecto
 
@@ -11,7 +11,7 @@ Catálogo web de iPhones (nuevos y usados) para **un único vendedor**. Catálog
 ## 2. Reglas que nunca se rompen
 
 1. **No implementar nada marcado con ⚠️** (propuesta o pendiente) sin autorización explícita del dueño. Ver [pendientes](docs/07-pendientes/pendientes.md).
-2. **El IMEI y el código interno nunca salen en la API pública** ni en el HTML público. Solo existen en endpoints `/api/panel/*` protegidos.
+2. **El IMEI nunca sale en la API pública** ni en el HTML público. Solo existe en endpoints `/api/panel/*` protegidos.
 3. **Los equipos vendidos nunca aparecen en el catálogo público.**
 4. **Las decisiones las aprueba el dueño.** Si propones una decisión nueva, créala en `docs/06-decisiones/` con estado `⚠️ Propuesta`. Solo el dueño la pasa a `Aceptada`.
 5. **Fuera de alcance (v1):** carrito, pagos, registro de clientes, múltiples vendedores o administradores, otras marcas. No los agregues.
@@ -29,11 +29,11 @@ Catálogo web de iPhones (nuevos y usados) para **un único vendedor**. Catálog
 
 | Dónde | Convención | Ejemplo |
 |---|---|---|
-| C# (clases, propiedades, métodos) | PascalCase | `Equipo.CodigoInterno`, `ObtenerEquiposPublicos()` |
+| C# (clases, propiedades, métodos) | PascalCase | `Equipo.PrecioUsd`, `ObtenerEquiposPublicos()` |
 | C# variables locales / parámetros | camelCase | `equipoActual` |
-| TypeScript / JSON | camelCase | `codigoInterno`, `precioUsd` |
+| TypeScript / JSON | camelCase | `precioUsd`, `mostrarEnBs` |
 | Componentes React | PascalCase | `TarjetaEquipo.tsx` |
-| PostgreSQL (tablas, columnas) | snake_case, tablas en plural | `equipos.codigo_interno` |
+| PostgreSQL (tablas, columnas) | snake_case, tablas en plural | `equipos.precio_usd` |
 | Endpoints | kebab-case, recursos en plural | `/api/panel/equipos/{id}/fotos` |
 | Rutas web | kebab-case | `/panel/mi-tienda` |
 
@@ -57,13 +57,32 @@ Detalle: [docs/08-desarrollo/contratos-compartidos.md](docs/08-desarrollo/contra
 
 Detalle: [docs/08-desarrollo/flujo-git.md](docs/08-desarrollo/flujo-git.md).
 
-## 7. Documentación
+## 7. Documentación y flujo de trabajo
 
-- Todo cambio de comportamiento actualiza su documento **en el mismo commit**.
+- **Al iniciar sesión:** leer [docs/ESTADO.md](docs/ESTADO.md) (memoria rápida del proyecto).
+- **Al cerrar cada tarea:** actualizar [docs/ESTADO.md](docs/ESTADO.md) y todo documento afectado **en el mismo commit**. Usar el skill `cerrar-tarea`.
+- **Cambios en la base de datos:** cada vez que se agregue, edite o elimine una tabla, columna, tipo de datos, obligatoriedad, clave, índice o regla, actualizar **en el mismo commit** [docs/04-backend/modelo-de-datos.md](docs/04-backend/modelo-de-datos.md) y [docs/09-diagramas/diagrama-er.html](docs/09-diagramas/diagrama-er.html).
+- **Pantallas nuevas o cambios visuales grandes:** validar primero en mockup HTML dentro de `docs/02-diseno/prototipo/` (skill `prototipo-pantalla`) antes de implementar en Next.js. El prototipo es **referencia visual**; si difiere de los documentos de diseño, mandan los documentos.
+- **Dependencias de código:** cuando exista código indexado, usar **Graphify** para ver archivos conectados y medir impacto antes de abrir archivos en masa.
 - Reglas de mantenimiento: [docs/README.md](docs/README.md#reglas-de-mantenimiento).
-- El prototipo HTML (`docs/02-diseno/prototipo/`) es **referencia visual**; si difiere de los documentos de diseño, mandan los documentos.
 
-## 8. Instrucciones específicas
+## 8. Mapa de contexto (leer bajo demanda)
+
+No leas todo `docs/` al inicio. Abre solo lo que necesite la tarea actual:
+
+| Cuándo | Qué leer / usar |
+|---|---|
+| Al iniciar sesión | [docs/ESTADO.md](docs/ESTADO.md) |
+| Dudas de alcance, RF o RNF | [docs/01-producto/](docs/01-producto/) |
+| UI, estilos, pantallas o mockups | [docs/02-diseno/](docs/02-diseno/) y `docs/02-diseno/prototipo/` |
+| Seguridad, Cloudinary o despliegue | [docs/03-arquitectura/](docs/03-arquitectura/) |
+| Endpoints, DTOs o base de datos | [docs/04-backend/](docs/04-backend/) y [docs/09-diagramas/](docs/09-diagramas/README.md) |
+| Rutas y estructura de Next.js | [docs/05-frontend/estructura-y-rutas.md](docs/05-frontend/estructura-y-rutas.md) |
+| Decisiones (`DEC-xxx`) o pendientes ⚠️ | [docs/06-decisiones/](docs/06-decisiones/README.md) · [docs/07-pendientes/pendientes.md](docs/07-pendientes/pendientes.md) |
+| Entorno, convenciones, contratos, Git, pruebas | [docs/08-desarrollo/](docs/08-desarrollo/) |
+| Flujos repetitivos (endpoint, migración, mockup, cierre) | `.agents/skills/` (`nuevo-endpoint`, `nueva-migracion`, `prototipo-pantalla`, `cerrar-tarea`) |
+
+## 9. Instrucciones específicas
 
 - Backend: [backend/AGENTS.md](backend/AGENTS.md)
 - Frontend: [frontend/AGENTS.md](frontend/AGENTS.md)
