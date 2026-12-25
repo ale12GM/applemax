@@ -42,7 +42,21 @@ public static partial class ValidadorComun
         return RegexWhatsapp().IsMatch(valor.Trim());
     }
 
-    public static bool EsPublicIdValido(string? valor)
+    public static bool EsPublicIdValido(string? valor) =>
+        EsPublicIdValidoEnPrefijo(valor, PrefijoCarpetaCloudinary);
+
+    public static bool EsPublicIdValido(string? valor, string carpeta)
+    {
+        if (string.IsNullOrWhiteSpace(carpeta))
+        {
+            return false;
+        }
+
+        var prefijo = $"{carpeta.Trim().TrimEnd('/')}/";
+        return EsPublicIdValidoEnPrefijo(valor, prefijo);
+    }
+
+    private static bool EsPublicIdValidoEnPrefijo(string? valor, string prefijo)
     {
         if (string.IsNullOrWhiteSpace(valor))
         {
@@ -50,8 +64,31 @@ public static partial class ValidadorComun
         }
 
         var limpio = valor.Trim();
-        return limpio.Length <= LongitudMaximaPublicId &&
-               limpio.StartsWith(PrefijoCarpetaCloudinary, StringComparison.Ordinal) &&
-               !limpio.Contains("..", StringComparison.Ordinal);
+        if (limpio.Length > LongitudMaximaPublicId ||
+            !limpio.StartsWith(prefijo, StringComparison.Ordinal) ||
+            limpio.Length <= prefijo.Length)
+        {
+            return false;
+        }
+
+        if (limpio.Contains("..", StringComparison.Ordinal) ||
+            limpio.Contains('\\', StringComparison.Ordinal) ||
+            limpio.Contains("//", StringComparison.Ordinal) ||
+            limpio.EndsWith('/'))
+        {
+            return false;
+        }
+
+        foreach (var caracter in limpio)
+        {
+            if (char.IsWhiteSpace(caracter) ||
+                char.IsControl(caracter) ||
+                caracter is '?' or '#' or '%' or '&')
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

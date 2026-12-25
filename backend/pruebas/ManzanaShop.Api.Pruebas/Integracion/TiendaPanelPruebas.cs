@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using ManzanaShop.Api.Comun;
 using ManzanaShop.Api.Dominio;
 using ManzanaShop.Api.Funcionalidades.Tienda;
 
@@ -82,5 +83,75 @@ public sealed class TiendaPanelPruebas
             "/api/panel/tienda/colores/restablecer",
             new RestablecerColoresDto("sepia"));
         Assert.Equal(HttpStatusCode.BadRequest, respModoInvalido.StatusCode);
+    }
+
+    [Fact]
+    public async Task ActualizarLogoTienda_ValidaCarpetaYEliminaLogoAnteriorEnCloudinary()
+    {
+        using var fabrica = new FabricaApiPruebas();
+        using var cliente = await fabrica.CrearClienteAutenticadoAsync();
+
+        var baseDto = new ActualizarTiendaDto(
+            "Manzana Shop",
+            "Descripción",
+            "59171234567",
+            null,
+            MostrarWhatsapp: true,
+            MostrarEnBs: false,
+            TipoCambioBs: null,
+            Tema.Sistema,
+            new ColoresTiendaDto(
+                new ColoresModoDto("#1A1A1A", "#F9F9F9", "#FFFFFF", "#111111"),
+                new ColoresModoDto("#1A1A1A", "#0B0B0C", "#1C1C1E", "#F5F5F7")));
+
+        // Rechaza publicId de otra carpeta
+        var respCarpetaInvalida = await cliente.PutAsJsonAsync(
+            "/api/panel/tienda",
+            baseDto with { LogoPublicId = "manzana-shop/equipos/foto-1" },
+            FabricaApiPruebas.OpcionesJson);
+        Assert.Equal(HttpStatusCode.BadRequest, respCarpetaInvalida.StatusCode);
+
+        // Guardar primer logo no intenta borrar nada
+        var respLogo1 = await cliente.PutAsJsonAsync(
+            "/api/panel/tienda",
+            baseDto with { LogoPublicId = "manzana-shop/tienda/logo-1" },
+            FabricaApiPruebas.OpcionesJson);
+        Assert.Equal(HttpStatusCode.OK, respLogo1.StatusCode);
+        Assert.Empty(fabrica.CloudinaryFalso.PublicIdsEliminados);
+
+        // Mantener el mismo logo no lo elimina
+        var respMismoLogo = await cliente.PutAsJsonAsync(
+            "/api/panel/tienda",
+            baseDto with { Nombre = "Manzana Shop 2", LogoPublicId = "manzana-shop/tienda/logo-1" },
+            FabricaApiPruebas.OpcionesJson);
+        Assert.Equal(HttpStatusCode.OK, respMismoLogo.StatusCode);
+        Assert.Empty(fabrica.CloudinaryFalso.PublicIdsEliminados);
+
+        // Si Cloudinary falla al reemplazar, devuelve 502 y conserva el logo anterior en BD
+        fabrica.CloudinaryFalso.ErrorAlEliminar = new ExcepcionCloudinary(502, "Error simulado de Cloudinary.");
+        var respFallo = await cliente.PutAsJsonAsync(
+            "/api/panel/tienda",
+            baseDto with { LogoPublicId = "manzana-shop/tienda/logo-2" },
+            FabricaApiPruebas.OpcionesJson);
+        Assert.Equal(HttpStatusCode.BadGateway, respFallo.StatusCode);
+        var trasFallo = await cliente.GetFromJsonAsync<TiendaPanelDto>("/api/panel/tienda", FabricaApiPruebas.OpcionesJson);
+        Assert.Equal("manzana-shop/tienda/logo-1", trasFallo?.LogoPublicId);
+
+        // Al reintentar, borra logo-1 y guarda logo-2
+        fabrica.CloudinaryFalso.ErrorAlEliminar = null;
+        var respLogo2 = await cliente.PutAsJsonAsync(
+            "/api/panel/tienda",
+            baseDto with { LogoPublicId = "manzana-shop/tienda/logo-2" },
+            FabricaApiPruebas.OpcionesJson);
+        Assert.Equal(HttpStatusCode.OK, respLogo2.StatusCode);
+        Assert.Equal(["manzana-shop/tienda/logo-1"], fabrica.CloudinaryFalso.PublicIdsEliminados);
+
+        // Al quitar el logo (null), borra logo-2
+        var respQuitar = await cliente.PutAsJsonAsync(
+            "/api/panel/tienda",
+            baseDto with { LogoPublicId = null },
+            FabricaApiPruebas.OpcionesJson);
+        Assert.Equal(HttpStatusCode.OK, respQuitar.StatusCode);
+        Assert.Equal(["manzana-shop/tienda/logo-1", "manzana-shop/tienda/logo-2"], fabrica.CloudinaryFalso.PublicIdsEliminados);
     }
 }

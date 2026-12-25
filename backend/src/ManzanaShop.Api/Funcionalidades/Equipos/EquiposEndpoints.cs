@@ -50,7 +50,9 @@ public static class EquiposEndpoints
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status502BadGateway)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         return grupoPanel;
     }
@@ -214,9 +216,11 @@ public static class EquiposEndpoints
     private static async Task<IResult> EliminarEquipo(
         Guid id,
         ContextoBd bd,
+        IServicioCloudinary servicioCloudinary,
         CancellationToken cancellationToken)
     {
         var equipo = await bd.Equipos
+            .Include(e => e.Fotos)
             .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 
         if (equipo is null)
@@ -224,7 +228,20 @@ public static class EquiposEndpoints
             return ErroresApi.NoEncontrado("No se encontró el equipo solicitado.");
         }
 
-        // Nota: en la Parte 3 se conectará aquí el borrado previo de las fotos en Cloudinary.
+        if (equipo.Fotos.Count > 0)
+        {
+            try
+            {
+                await servicioCloudinary.EliminarImagenesAsync(
+                    equipo.Fotos.Select(f => f.PublicId),
+                    cancellationToken);
+            }
+            catch (ExcepcionCloudinary ex)
+            {
+                return ErroresApi.ErrorCloudinary(ex);
+            }
+        }
+
         bd.Equipos.Remove(equipo);
         await bd.SaveChangesAsync(cancellationToken);
 

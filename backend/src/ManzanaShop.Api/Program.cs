@@ -8,7 +8,9 @@ using ManzanaShop.Api.Dominio;
 using ManzanaShop.Api.Funcionalidades.Autenticacion;
 using ManzanaShop.Api.Funcionalidades.Cuenta;
 using ManzanaShop.Api.Funcionalidades.Equipos;
+using ManzanaShop.Api.Funcionalidades.Fotos;
 using ManzanaShop.Api.Funcionalidades.Modelos;
+using ManzanaShop.Api.Funcionalidades.Publico;
 using ManzanaShop.Api.Funcionalidades.Tienda;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -56,6 +58,12 @@ builder.Services.AddDbContext<ContextoBd>((sp, opciones) =>
         npgsql => npgsql.MigrationsHistoryTable("__ef_migrations_history"));
 });
 
+builder.Services.Configure<OpcionesCloudinary>(builder.Configuration.GetSection(OpcionesCloudinary.Seccion));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddHttpClient<IServicioCloudinary, ServicioCloudinary>(cliente =>
+{
+    cliente.Timeout = TimeSpan.FromSeconds(15);
+});
 builder.Services.AddSingleton<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 builder.Services.AddSingleton<ServicioTokenJwt>();
 builder.Services.AddSingleton<ControlIntentosLogin>();
@@ -138,6 +146,7 @@ app.MapGet("/health", () => Results.Ok(new { estado = "ok" }))
     .WithTags("Sistema")
     .ExcludeFromDescription();
 
+app.MapearPublico();
 app.MapearAutenticacion();
 
 var grupoPanel = app.MapGroup("/api/panel")
@@ -149,6 +158,7 @@ grupoPanel.MapearCuenta();
 grupoPanel.MapearTienda();
 grupoPanel.MapearModelos();
 grupoPanel.MapearEquipos();
+grupoPanel.MapearFotosYCloudinary();
 
 if (!esGeneracionOpenApi && app.Configuration.GetValue("BaseDatos:AplicarMigracionesAlIniciar", true))
 {

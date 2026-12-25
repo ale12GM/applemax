@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using ManzanaShop.Api.Comun;
 using ManzanaShop.Api.Datos;
 using ManzanaShop.Api.Dominio;
 using ManzanaShop.Api.Funcionalidades.Autenticacion;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ManzanaShop.Api.Pruebas.Integracion;
 
@@ -20,6 +22,8 @@ public sealed class FabricaApiPruebas : WebApplicationFactory<Program>
 {
     public const string UsuarioInicialPrueba = "admin";
     public const string ContrasenaInicialPrueba = "ClaveInicial2026!";
+
+    public ServicioCloudinaryFalso CloudinaryFalso { get; } = new();
 
     public static readonly JsonSerializerOptions OpcionesJson = new()
     {
@@ -47,6 +51,12 @@ public sealed class FabricaApiPruebas : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Principal", cadenaPruebas);
         builder.UseSetting("BaseDatos:AplicarMigracionesAlIniciar", "false");
         builder.UseSetting("Jwt:ClaveSecreta", "clave-secreta-solo-para-pruebas-integracion-2026-xyz");
+
+        builder.ConfigureServices(servicios =>
+        {
+            servicios.RemoveAll<IServicioCloudinary>();
+            servicios.AddSingleton<IServicioCloudinary>(CloudinaryFalso);
+        });
     }
 
     public async Task ReiniciarBaseDatosAsync(bool debeCambiarContrasena = true)

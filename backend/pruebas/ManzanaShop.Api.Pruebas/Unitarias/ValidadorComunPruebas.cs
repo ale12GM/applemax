@@ -76,10 +76,31 @@ public sealed class ValidadorComunPruebas
     [Theory]
     [InlineData(null)]
     [InlineData("")]
+    [InlineData("manzana-shop/")]
     [InlineData("otra-carpeta/foto1")]
     [InlineData("manzana-shop/../secreto")]
+    [InlineData("manzana-shop/equipos/foto 1")]
+    [InlineData("manzana-shop/equipos/foto?a=1")]
+    [InlineData("manzana-shop/equipos/foto#top")]
+    [InlineData("manzana-shop/equipos/foto%201")]
+    [InlineData("manzana-shop/equipos/foto&x=1")]
+    [InlineData("manzana-shop/equipos//foto1")]
+    [InlineData("manzana-shop/equipos/foto1/")]
+    [InlineData("manzana-shop/equipos\\foto1")]
     public void EsPublicIdValido_RechazaRutasInvalidas(string? publicId)
     {
         Assert.False(ValidadorComun.EsPublicIdValido(publicId));
+    }
+
+    [Theory]
+    [InlineData("manzana-shop/equipos/foto1", OpcionesCloudinary.CarpetaEquipos, true)]
+    [InlineData("manzana-shop/tienda/logo1", OpcionesCloudinary.CarpetaTienda, true)]
+    [InlineData("manzana-shop/tienda/logo1", OpcionesCloudinary.CarpetaEquipos, false)]
+    [InlineData("manzana-shop/equipos/foto1", OpcionesCloudinary.CarpetaTienda, false)]
+    [InlineData("manzana-shop/equipos/", OpcionesCloudinary.CarpetaEquipos, false)]
+    [InlineData("manzana-shop/equipos/../tienda/logo1", OpcionesCloudinary.CarpetaEquipos, false)]
+    public void EsPublicIdValido_ConCarpeta_ExigeSubcarpetaExacta(string publicId, string carpeta, bool esperado)
+    {
+        Assert.Equal(esperado, ValidadorComun.EsPublicIdValido(publicId, carpeta));
     }
 }

@@ -26,7 +26,9 @@ public static class TiendaEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status502BadGateway)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         grupo.MapPost("/colores/restablecer", RestablecerColores)
             .Produces<TiendaPanelDto>(StatusCodes.Status200OK)
@@ -54,6 +56,7 @@ public static class TiendaEndpoints
     private static async Task<IResult> ActualizarTienda(
         ActualizarTiendaDto dto,
         ContextoBd bd,
+        IServicioCloudinary servicioCloudinary,
         CancellationToken cancellationToken)
     {
         var errores = new Dictionary<string, string[]>();
@@ -81,7 +84,7 @@ public static class TiendaEndpoints
         }
 
         var logoPublicId = string.IsNullOrWhiteSpace(dto.LogoPublicId) ? null : dto.LogoPublicId.Trim();
-        if (logoPublicId is not null && !ValidadorComun.EsPublicIdValido(logoPublicId))
+        if (logoPublicId is not null && !ValidadorComun.EsPublicIdValido(logoPublicId, OpcionesCloudinary.CarpetaTienda))
         {
             errores["logoPublicId"] = ["El identificador del logo no es válido."];
         }
@@ -119,6 +122,22 @@ public static class TiendaEndpoints
         if (tienda is null)
         {
             return ErroresApi.NoEncontrado("No se encontró la configuración de la tienda.");
+        }
+
+        var logoAnterior = tienda.LogoPublicId;
+        var cambioLogo = !string.IsNullOrWhiteSpace(logoAnterior) &&
+            !string.Equals(logoAnterior, logoPublicId, StringComparison.Ordinal);
+
+        if (cambioLogo)
+        {
+            try
+            {
+                await servicioCloudinary.EliminarImagenAsync(logoAnterior!, cancellationToken);
+            }
+            catch (ExcepcionCloudinary ex)
+            {
+                return ErroresApi.ErrorCloudinary(ex);
+            }
         }
 
         tienda.Nombre = nombre;
