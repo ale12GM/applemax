@@ -1,6 +1,6 @@
 # API
 
-> Última actualización: 2026-12-22
+> Última actualización: 2026-12-24
 >
 > Diseño de endpoints y DTOs confirmado ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)). Al implementarse, la fuente de verdad será `contratos/openapi.json` y este documento se mantiene sincronizado ([reglas](../README.md#reglas-de-mantenimiento)).
 
@@ -29,17 +29,18 @@
 | 404 | No existe (o vendido, en la API pública) |
 | 409 | Conflicto (modelo con equipos asociados) |
 | 429 | Demasiados intentos de inicio de sesión |
+| 502 / 503 | Error de comunicación con Cloudinary / Cloudinary no configurado |
 
 ## 2. Endpoints públicos (sin sesión)
 
-Nunca devuelven `imei` ni equipos vendidos.
+Nunca devuelven `imei`, UUID completo del equipo ni equipos vendidos.
 
 | Método | Ruta | Descripción | Respuesta |
 |---|---|---|---|
 | GET | `/api/publico/tienda` | Nombre, descripción, WhatsApp, logo, opciones de visualización (WhatsApp y moneda en Bs.), colores y tema. | `TiendaPublicaDto` |
-| GET | `/api/publico/equipos` | Catálogo (más recientes primero; reservados al final). Filtros: `modelo` (id), `capacidadGb`, `condicion`, `precioMin`, `precioMax`, `bateriaMin`, `q` (texto en modelo y color). | `TarjetaEquipoDto[]` |
-| GET | `/api/publico/equipos/{id}` | Detalle. 404 si no existe o está vendido. | `EquipoPublicoDto` |
-| GET | `/api/publico/modelos` | Solo modelos activos con equipos visibles (Inicio agrupa por generación; Buscar lista modelos específicos). | `ModeloDto[]` |
+| GET | `/api/publico/equipos` | Catálogo (más recientes primero; reservados al final). Filtros: `modelo` (id), `capacidadGb`, `condicion`, `precioMin`, `precioMax`, `bateriaMin`, `q` (texto sin distinguir mayúsculas ni tildes en modelo y color). | `TarjetaEquipoDto[]` |
+| GET | `/api/publico/equipos/{id}` | Detalle. Acepta slug legible `{slug}-{idCorto}` (`P-10`), `idCorto` (6 hex) o UUID. 404 si no existe, es inválido o está vendido. | `EquipoPublicoDto` |
+| GET | `/api/publico/modelos` | Solo modelos activos con equipos visibles (Inicio agrupa por generación; Buscar lista modelos específicos). | `ModeloPublicoDto[]` |
 
 ## 3. Autenticación
 
@@ -68,18 +69,18 @@ Si `debeCambiarContrasena = true`, todos responden 403 excepto `PUT /api/panel/c
 
 | Método | Ruta | Descripción | Cuerpo / Respuesta |
 |---|---|---|---|
-| POST | `/api/panel/fotos/firma` | Firma para subir a Cloudinary. | `{ destino: "equipo" \| "logo" }` → `FirmaSubidaDto` |
-| POST | `/api/panel/equipos/{id}/fotos` | Registrar foto subida (se agrega al final). | `{ publicId, ancho, alto }` → `FotoDto` |
-| PUT | `/api/panel/equipos/{id}/fotos/orden` | Reordenar (el primero es portada). | `{ idsFotos: [] }` → 204 |
-| DELETE | `/api/panel/equipos/{id}/fotos/{fotoId}` | Eliminar foto. | 204 |
+| POST | `/api/panel/fotos/firma` | Firma SHA-1 para subir directo a Cloudinary (`equipo` → `manzana-shop/equipos`, `logo` → `manzana-shop/tienda`). Nunca expone `ApiSecret`. | `{ destino: "equipo" \| "logo" }` → `FirmaSubidaDto` |
+| POST | `/api/panel/equipos/{id}/fotos` | Registrar foto subida en `manzana-shop/equipos/` (se agrega al final; 409 si la foto ya está registrada en ese equipo). | `{ publicId, ancho, alto }` → `FotoDto` (201) |
+| PUT | `/api/panel/equipos/{id}/fotos/orden` | Reordenar (exactamente todas las fotos actuales, sin duplicados ni huecos; `0` = portada). | `{ idsFotos: [] }` → 204 |
+| DELETE | `/api/panel/equipos/{id}/fotos/{fotoId}` | Eliminar foto en Cloudinary y BD, y recompactar el orden (`0..n-1`). | 204 |
 
 ### Modelos
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/panel/modelos` | Todos (activos e inactivos). |
-| POST | `/api/panel/modelos` | Crear `{ nombre, orden }`. |
-| PUT | `/api/panel/modelos/{id}` | Editar `{ nombre, orden, activo }`. |
+| GET | `/api/panel/modelos` | Todos (activos e inactivos), con `cantidadEquipos` por modelo (`ModeloPanelDto[]`). |
+| POST | `/api/panel/modelos` | Crear `{ nombre, orden }` → `ModeloPanelDto` (201) / 409 si nombre duplicado. |
+| PUT | `/api/panel/modelos/{id}` | Editar `{ nombre, orden, activo }` → `ModeloPanelDto` / 409 si nombre duplicado. |
 | DELETE | `/api/panel/modelos/{id}` | Solo si no tiene equipos (si no, 409: desactivar). |
 
 ### Tienda
@@ -87,8 +88,8 @@ Si `debeCambiarContrasena = true`, todos responden 403 excepto `PUT /api/panel/c
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/panel/tienda` | `TiendaPanelDto`. |
-| PUT | `/api/panel/tienda` | Actualizar nombre, descripción, WhatsApp, logo, `mostrarWhatsapp`, `mostrarEnBs`, `tipoCambioBs` (obligatorio > 0 si `mostrarEnBs = true`), tema y los 8 colores. |
-| POST | `/api/panel/tienda/colores/restablecer` | `{ modo: "claro" \| "oscuro" }` → vuelve a los predeterminados de ese modo. |
+| PUT | `/api/panel/tienda` | Actualizar nombre, descripción, WhatsApp, logo (`manzana-shop/tienda/`; elimina el logo anterior en Cloudinary si se reemplaza o quita), `mostrarWhatsapp`, `mostrarEnBs`, `tipoCambioBs` (obligatorio > 0 si `mostrarEnBs = true`), tema y los 8 colores → `TiendaPanelDto` (502/503 si falla Cloudinary al borrar el logo anterior). |
+| POST | `/api/panel/tienda/colores/restablecer` | `{ modo: "claro" \| "oscuro" }` → vuelve a los predeterminados de ese modo y devuelve `TiendaPanelDto`. |
 
 ### Cuenta y uso de Cloudinary
 
@@ -102,17 +103,22 @@ Si `debeCambiarContrasena = true`, todos responden 403 excepto `PUT /api/panel/c
 ```ts
 // Forma orientativa. Los tipos reales se generan en frontend/src/contratos/api.d.ts
 type TarjetaEquipoDto = {
-  id: string; modelo: string; capacidadGb: number; bateria: number;
+  id: string; // idCorto de 6 hex (nunca el UUID completo)
+  slug: string; // ej. "iphone-15-pro-256-gb-a8f3c1" (P-10)
+  modeloId: number; modelo: string; capacidadGb: number; color: string;
+  condicion: "nuevo" | "seminuevo" | "usado"; bateria: number;
   precioUsd: number; estado: "disponible" | "reservado"; portada: FotoDto | null;
 };
 
 type EquipoPublicoDto = TarjetaEquipoDto & {
-  color: string; condicion: "nuevo" | "seminuevo" | "usado";
   piezasCambiadas: string | null; descripcion: string | null; fotos: FotoDto[];
 };
 
-type EquipoPanelDto = Omit<EquipoPublicoDto, "estado"> & {
-  modeloId: number; estado: "disponible" | "reservado" | "vendido";
+type ModeloPublicoDto = { id: number; nombre: string; orden: number };
+
+type EquipoPanelDto = Omit<EquipoPublicoDto, "id" | "slug" | "estado"> & {
+  id: string; // UUID completo del equipo
+  estado: "disponible" | "reservado" | "vendido";
   imei: string | null;
   creadoEn: string; actualizadoEn: string;
 };
@@ -135,6 +141,12 @@ type TiendaPublicaDto = {
   colores: { claro: ColoresModo; oscuro: ColoresModo };
 };
 type ColoresModo = { header: string; fondo: string; tarjeta: string; acento: string };
+
+type ModeloPanelDto = {
+  id: number; nombre: string; orden: number; activo: boolean; cantidadEquipos: number;
+};
+
+type TiendaPanelDto = TiendaPublicaDto & { actualizadoEn: string };
 
 type SesionDto = { usuario: string; debeCambiarContrasena: boolean };
 

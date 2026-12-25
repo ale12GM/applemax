@@ -2,7 +2,7 @@
 
 API REST en **.NET 10** (C# 14, ASP.NET Core minimal APIs, EF Core 10 + Npgsql) sobre **PostgreSQL 17**.
 
-> Última actualización: 2026-12-24 · Estado: 🟢 Parte 1 completada (estructura base, BD + migración inicial y autenticación/cuenta).
+> Última actualización: 2026-12-24 · Estado: 🟢 Backend v1 completo (Partes 1, 2 y 3: autenticación/cuenta, panel completo, Cloudinary/fotos y catálogo público).
 
 ## Estructura prevista
 
