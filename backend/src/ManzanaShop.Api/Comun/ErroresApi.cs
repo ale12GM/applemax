@@ -77,6 +77,22 @@ public static class ErroresApi
             statusCode: StatusCodes.Status400BadRequest);
     }
 
+    public static IResult ErrorCloudinary(ExcepcionCloudinary excepcion)
+    {
+        var tipo = excepcion.CodigoHttp == StatusCodes.Status503ServiceUnavailable
+            ? "https://manzana-shop/errores/servicio-no-configurado"
+            : "https://manzana-shop/errores/servicio-externo";
+        var titulo = excepcion.CodigoHttp == StatusCodes.Status503ServiceUnavailable
+            ? "Servicio no configurado"
+            : "Error al comunicarse con Cloudinary";
+
+        return Results.Problem(
+            type: tipo,
+            title: titulo,
+            detail: excepcion.Message,
+            statusCode: excepcion.CodigoHttp);
+    }
+
     public static ProblemDetails CrearProblemDetails(int status, string tipo, string titulo, string detalle) => new()
     {
         Status = status,
