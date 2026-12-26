@@ -1,19 +1,21 @@
 # Estado del proyecto — Manzana Shop
 
-> Última actualización: 2026-12-24 · Rama actual: `feature/backend-publico-fotos` · Fase: **1 — Backend (Parte 3 de 3 — completo)**
+> Última actualización: 2026-12-25 · Rama actual: `feature/frontend-base` · Fase: **2 — Frontend (Parte 1 de 4 — completo)**
 
 Archivo de memoria rápida del proyecto. Leer al inicio de cada sesión y actualizar al cerrar cada tarea (ver [AGENTS.md](../AGENTS.md)). Mantener corto (< 80 líneas): dejar solo el estado actual y las últimas tareas.
 
 ## Estado actual
 
-- **Código implementado:** Backend **v1 completo** en `feature/backend-publico-fotos` (basada en `feature/backend-panel`, ya que `develop` aún no la tenía fusionada): Partes 1 y 2 + **Parte 3** (`IServicioCloudinary`/`ServicioCloudinary`, 5 endpoints de fotos/Cloudinary con borrado automático en `DELETE /api/panel/equipos/{id}`, borrado del logo anterior al cambiar/quitar en `PUT /api/panel/tienda`, validación estricta de `publicId` por carpeta + `409` en fotos duplicadas por equipo, y 4 endpoints públicos `/api/publico/*` con `slug-idCorto` de `P-10` y enum `EstadoEquipoPublico` sin `vendido`). Validado con **0 advertencias / 0 errores**, **108/108 pruebas pasadas** contra `manzana_shop_pruebas` (`localhost:5433`) — incluidas RNF-05 (sin `imei` ni UUID completo) y vendidos ocultos — y `contratos/openapi.json` regenerado. Frontend aún sin código.
+- **Backend:** v1 completo e integrado en `develop` (`069f4e4`) y `main` (`3865072`). 108/108 pruebas pasadas en PostgreSQL local (`localhost:5433`).
+- **Frontend:** **Parte 1 de 4 completa** en `feature/frontend-base`: Next.js 16.5.3 + React 19 + TypeScript estricto + Tailwind CSS 4 + Lucide + ESLint/Prettier + Vitest. Incluye `next.config.ts` (rewrite `/backend/*`, encabezados de seguridad y loader propio de Cloudinary), `src/proxy.ts` (`manzana_sesion`), tipos generados `src/contratos/api.d.ts` (`npm run contratos`), cliente HTTP tipado (`src/lib/api/`), utilidades puras (`colores.ts`, `formato.ts`, `whatsapp.ts`, `cloudinary.ts`, `tema.ts`), `globals.css` con tokens claro/oscuro, layout raíz con inyección de colores y script anti-parpadeo, componentes base (`ui/`) y navegación (`Encabezado`, `BarraInferior`, `PestanasEncabezado`, `BotonTema`). Validado con `lint`, `typecheck`, `format:check`, `build` y **28/28 pruebas unitarias**.
 - **Documentación y diseño:** base completa y aprobada (`DEC-001` a `DEC-022`).
-- **Pendientes:** solo **1 abierto** en [pendientes.md](07-pendientes/pendientes.md) (`P-03`: probar fotos HEIC reales cuando exista UI de subida).
+- **Pendientes:** solo **1 abierto** en [pendientes.md](07-pendientes/pendientes.md) (`P-03`: probar fotos HEIC reales cuando exista UI de subida en la Parte 3 del frontend).
 
 ## Próximos pasos
 
-1. Confirmar commit/push de `feature/backend-publico-fotos`, fusionar `feature/backend-panel` y `feature/backend-publico-fotos` en `develop`, y refrescar el índice de **Graphify**.
-2. Iniciar **Fase 2 — Frontend** (Next.js 16 + `npm run contratos` desde `contratos/openapi.json`).
+1. Revisar/confirmar commit de `feature/frontend-base` y fusionar en `develop` (o continuar encadenando Parte 2).
+2. Iniciar **Parte 2 del frontend — Catálogo público** (`/`, `/buscar`, `/equipo/[slug]`, `/tienda` y componentes `TarjetaEquipo`, `PildoraPrecio`, `GrillaEquipos`, `FiltroChips`, `Galeria`).
+3. Parte 3 (panel sesión, equipos y fotos Cloudinary — cerrar `P-03`) y Parte 4 (modelos, mi tienda, cuenta y E2E Playwright).
 
 ## Bloqueos / pendientes clave
 
@@ -25,8 +27,8 @@ Archivo de memoria rápida del proyecto. Leer al inicio de cada sesión y actual
 
 | Fecha | Commit / estado | Resumen |
 |---|---|---|
-| 2026-12-24 | `feature/backend-publico-fotos` | Backend Parte 3: `ServicioCloudinary` (SHA-1 + destroy + usage), 5 endpoints de fotos/Cloudinary, borrado en cascada al eliminar equipo y logo anterior en `PUT /api/panel/tienda`, validación estricta de `publicId` por carpeta + `409` duplicados, 4 endpoints `/api/publico/*` con `slug-idCorto` (`P-10`), `openapi.json` y 108/108 pruebas. |
-| 2026-12-24 | `e87d178` (`feature/backend-panel`) | Backend Parte 2: 13 endpoints de Tienda, Modelos (`cantidadEquipos`) y Equipos (IMEI Luhn), validadores compartidos, `openapi.json` y 64/64 pruebas. |
+| 2026-12-25 | `feature/frontend-base` | Frontend Parte 1: Next.js 16, contratos `api.d.ts`, cliente HTTP tipado, utilidades (`colores`, `formato`, `whatsapp`, `cloudinary`, `tema`), `proxy.ts`, tokens claro/oscuro, layout raíz, componentes `ui/` y `navegacion/`, y 28/28 pruebas unitarias. |
+| 2026-12-24 | `3865072` (`main`) | Se integra backend v1 completo en `main` (`069f4e4` en `develop`). |
+| 2026-12-24 | `18ea7d1` (`feature/backend-publico-fotos`) | Backend Parte 3: `ServicioCloudinary`, 5 endpoints de fotos/Cloudinary, 4 endpoints `/api/publico/*` (`P-10`), `openapi.json` y 108/108 pruebas. |
+| 2026-12-24 | `e87d178` (`feature/backend-panel`) | Backend Parte 2: 13 endpoints de Tienda, Modelos y Equipos (IMEI Luhn), `openapi.json` y 64/64 pruebas. |
 | 2026-12-24 | `dbaa700` (`develop`) | Se integra `feature/backend-base` (`6555361`) en `develop`. |
-| 2026-12-22 | `bcbe226` | Limpieza de marcas `⚠️` residuales y referencias a Railway; cierre de Fase 0 en `develop`. |
-| 2026-12-22 | incluido arriba | Se cierran `P-10` (link legible) y `P-12` (fórmula de colores derivados). Solo queda `P-03` para cuando exista código. |
