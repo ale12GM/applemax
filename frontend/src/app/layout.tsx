@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { obtenerTiendaPublicaSegura } from "@/lib/api/publico";
 import { generarEstilosTema } from "@/lib/colores";
+import { obtenerUrlSitio } from "@/lib/sitio";
 import { generarScriptTema } from "@/lib/tema";
 import "@/estilos/globals.css";
 
@@ -22,6 +23,7 @@ export const viewport: Viewport = {
 export async function generateMetadata(): Promise<Metadata> {
   const tienda = await obtenerTiendaPublicaSegura();
   return {
+    metadataBase: new URL(obtenerUrlSitio()),
     title: {
       default: tienda.nombre,
       template: `%s · ${tienda.nombre}`,

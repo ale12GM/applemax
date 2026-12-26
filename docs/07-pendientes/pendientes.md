@@ -1,18 +1,18 @@
 # Pendientes ⚠️
 
-> Última actualización: 2026-12-22
+> Última actualización: 2026-12-26
 
 Todo lo que está **pendiente o propuesto** en un solo lugar. **Nada de esto se implementa sin autorización del dueño.** Al cerrarlo, seguir las [reglas de mantenimiento](../README.md#reglas-de-mantenimiento).
 
 ## Abiertos
 
-### P-03
-**Probar fotos HEIC reales de iPhone** con la subida firmada y la entrega `f_auto` de Cloudinary antes de dar por cerrada la funcionalidad de fotos (se valida cuando exista código).
+Ninguno por el momento.
 
 ## Cerrados
 
 | ID | Tema | Resolución |
 |---|---|---|
+| P-03 | Probar fotos HEIC reales de iPhone con Cloudinary | Validado por el dueño probando los endpoints de subida, asociación a equipo y eliminación en Cloudinary (2026-12-26). |
 | P-10 | Formato del link público del equipo | URL legible `/equipo/{slug}-{idCorto}` (ej. `/equipo/iphone-15-pro-256-gb-a8f3c1`); el UUID completo y el IMEI nunca se exponen en la URL pública. |
 | P-12 | Fórmula de colores derivados | Texto principal por luminancia WCAG (`> 0.4 → #111111 / #FFFFFF`); texto secundario mezclando texto/tarjeta al 55–68 %; bordes y píldora al 10–15 %. |
 | P-01 | Hosting del backend | **Render** ([DEC-022](../06-decisiones/DEC-022-render-backend.md), reemplaza [DEC-009](../06-decisiones/DEC-009-railway-etapa-inicial.md)). |

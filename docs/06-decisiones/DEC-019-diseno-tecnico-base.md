@@ -38,4 +38,4 @@ Se aprueba el diseño técnico base en 11 bloques:
 
 ## Consecuencias
 - Queda cerrado el pendiente `P-17` y despejada la definición técnica para la Fase 1 (`feature/estructura-base`).
-- Al aprobarse `DEC-019` seguían abiertos `P-01` a `P-16`, `P-18` y `P-19`; posteriormente fueron cerrados y actualmente solo queda abierto `P-03` (ver [pendientes.md](../07-pendientes/pendientes.md)).
+- Al aprobarse `DEC-019` seguían abiertos `P-01` a `P-16`, `P-18` y `P-19`; posteriormente fueron todos cerrados y no quedan pendientes abiertos (ver [pendientes.md](../07-pendientes/pendientes.md)).
