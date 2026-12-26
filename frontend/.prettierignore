@@ -1,0 +1,6 @@
+.next
+out
+node_modules
+coverage
+src/contratos/api.d.ts
+next-env.d.ts
