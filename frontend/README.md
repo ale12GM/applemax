@@ -2,7 +2,7 @@
 
 Catálogo público y panel del vendedor en **Next.js 16** (App Router) + React 19 + TypeScript + Tailwind CSS 4. Desplegado en **Vercel** (Root Directory: `frontend`).
 
-> Última actualización: 2026-12-25 · Estado: 🟢 Parte 1 de 4 implementada (base, contratos, utilidades, sistema visual y componentes UI/navegación).
+> Última actualización: 2026-12-26 · Estado: 🟢 Parte 2 de 4 implementada (base + catálogo público completo).
 
 ## Estructura
 

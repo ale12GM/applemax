@@ -1,6 +1,7 @@
 import type { components } from "@/contratos/api";
 import { COLORES_PREDETERMINADOS } from "@/lib/colores";
 import { peticionServidor } from "./cliente";
+import { ErrorApi, obtenerMensajeErrorAmigable } from "./errores";
 
 export type TiendaPublicaDto = components["schemas"]["TiendaPublicaDto"];
 export type ModeloPublicoDto = components["schemas"]["ModeloPublicoDto"];
@@ -72,4 +73,54 @@ export async function obtenerEquipoPublico(idOSlug: string): Promise<EquipoPubli
   return peticionServidor<EquipoPublicoDto>(`/api/publico/equipos/${encodeURIComponent(idOSlug)}`, {
     revalidate: 60,
   });
+}
+
+export interface ResultadoCatalogoPublico {
+  tienda: TiendaPublicaDto;
+  modelos: ModeloPublicoDto[];
+  equipos: TarjetaEquipoDto[];
+  errorCarga: boolean;
+  mensajeError: string | null;
+}
+
+/**
+ * Carga tienda, modelos y equipos en paralelo distinguiendo entre un catálogo
+ * realmente vacío y un error temporal de conexión con el backend.
+ */
+export async function obtenerCatalogoPublicoSeguro(): Promise<ResultadoCatalogoPublico> {
+  const tienda = await obtenerTiendaPublicaSegura();
+  try {
+    const [modelos, equipos] = await Promise.all([
+      obtenerModelosPublicos(),
+      obtenerEquiposPublicos(),
+    ]);
+    return { tienda, modelos, equipos, errorCarga: false, mensajeError: null };
+  } catch (error) {
+    return {
+      tienda,
+      modelos: [],
+      equipos: [],
+      errorCarga: true,
+      mensajeError: obtenerMensajeErrorAmigable(error),
+    };
+  }
+}
+
+export type ResultadoDetalleEquipo =
+  | { tipo: "ok"; equipo: EquipoPublicoDto }
+  | { tipo: "no_encontrado" }
+  | { tipo: "error"; mensaje: string };
+
+export async function obtenerEquipoPublicoODetalle(
+  idOSlug: string,
+): Promise<ResultadoDetalleEquipo> {
+  try {
+    const equipo = await obtenerEquipoPublico(idOSlug);
+    return { tipo: "ok", equipo };
+  } catch (error) {
+    if (error instanceof ErrorApi && error.status === 404) {
+      return { tipo: "no_encontrado" };
+    }
+    return { tipo: "error", mensaje: obtenerMensajeErrorAmigable(error) };
+  }
 }

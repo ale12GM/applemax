@@ -1,6 +1,6 @@
 # Pantallas
 
-> Última actualización: 2026-12-22
+> Última actualización: 2026-12-26
 >
 > Referencia visual interactiva: [prototipo.html](prototipo/prototipo.html) (botones "Ver como: Cliente / Vendedor"). Rutas en [estructura-y-rutas.md](../05-frontend/estructura-y-rutas.md).
 
@@ -47,7 +47,7 @@ Header con título `Panel · {nombre}`. Debajo, chips **Equipos · Mi tienda · 
 Campos "Usuario o correo" y "Contraseña", botón "Entrar". Error genérico.
 
 ### Cambio obligatorio (primer ingreso)
-Mensaje "Por seguridad, cambia tu usuario y contraseña antes de continuar." Campos: usuario nuevo, contraseña nueva, repetir contraseña. Hasta completarlo no se accede a otras pantallas ([RF-11](../01-producto/requisitos-funcionales.md)).
+Mensaje "Por seguridad, cambia tu usuario y contraseña antes de continuar." Campos: contraseña actual, usuario nuevo, contraseña nueva (mínimo 8 caracteres), repetir contraseña. Hasta completarlo no se accede a otras pantallas ([RF-11](../01-producto/requisitos-funcionales.md)).
 
 ### Equipos
 1. Título "Equipos" + botón principal **+ Agregar iPhone**.

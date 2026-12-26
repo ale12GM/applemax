@@ -1,6 +1,6 @@
 # Imágenes — Cloudinary
 
-> Última actualización: 2026-12-22
+> Última actualización: 2026-12-26
 
 ## 1. Decisión
 
@@ -18,7 +18,7 @@ Fotos en **Cloudinary** con **subida firmada desde el navegador**. El backend so
 - **Sin límite de fotos** por equipo. La de orden 0 es la portada.
 - Subida de varias fotos en paralelo con barra de progreso.
 - Límite máximo: **15 MB por archivo**. Sin compresión previa en el navegador (Cloudinary optimiza la entrega con `f_auto,q_auto`).
-- ⚠️ **Probar con una foto real de iPhone (HEIC)** antes de dar por cerrado: [P-03](../07-pendientes/pendientes.md#p-03).
+- Validado con subida, asociación a equipo y eliminación en Cloudinary (cierre de [P-03](../07-pendientes/pendientes.md#cerrados)).
 
 ## 3. Entrega
 

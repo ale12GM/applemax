@@ -23,4 +23,4 @@ Las fotos se guardan en **Cloudinary**. El navegador sube los archivos **directa
 
 ## Consecuencias
 - Dependencia de un servicio externo; si cambia el plan gratuito habría que migrar.
-- ⚠️ Probar HEIC real ([P-03](../07-pendientes/pendientes.md#p-03)). Límite de tamaño ([P-07](../07-pendientes/pendientes.md#p-07)) y borrado definitivo ([P-09](../07-pendientes/pendientes.md#p-09)) cerrados.
+- `P-03` (HEIC), límite de tamaño ([P-07](../07-pendientes/pendientes.md#cerrados)) y borrado definitivo ([P-09](../07-pendientes/pendientes.md#cerrados)) cerrados.

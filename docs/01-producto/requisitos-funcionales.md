@@ -1,6 +1,6 @@
 # Requisitos funcionales
 
-> Última actualización: 2026-12-22
+> Última actualización: 2026-12-26
 
 Cada requisito tiene un identificador `RF-xx` para referenciarlo en código, pruebas y commits.
 
@@ -29,7 +29,7 @@ Cada requisito tiene un identificador `RF-xx` para referenciarlo en código, pru
 | RF-14 | **Editar equipo** | Mismo formulario, precargado. Incluye IMEI. |
 | RF-15 | **Eliminar equipo** | Pide confirmación antes de eliminar. **Borrado definitivo**, incluyendo la eliminación automática de sus fotos en Cloudinary desde el backend. |
 | RF-16 | **Cambiar estado rápido** | Selector Disponible / Reservado / Vendido directamente en la lista, sin abrir el formulario. |
-| RF-17 | **Gestionar fotos** | Subir varias a la vez (sin límite), reordenar, elegir portada (la primera) y eliminar. Acepta fotos del celular (incluido HEIC ⚠️ [P-03](../07-pendientes/pendientes.md#p-03)). |
+| RF-17 | **Gestionar fotos** | Subir varias a la vez (sin límite), reordenar, elegir portada (la primera) y eliminar. Acepta fotos del celular (incluido HEIC; [P-03](../07-pendientes/pendientes.md#cerrados) cerrado). |
 | RF-18 | **Datos privados** | IMEI opcional y privado, visible solo en el formulario del panel. *(Se eliminó `codigo_interno` en [DEC-021](../06-decisiones/DEC-021-eliminar-codigo-interno.md).)* |
 | RF-19 | **Mi tienda** | Editar nombre, número de WhatsApp, logo y descripción. Activar/desactivar el botón de WhatsApp con mensaje predeterminado (aplica al detalle y a la pestaña Tienda). Activar/desactivar la visualización de precios en **Bolivianos (Bs.)** con un campo manual de **tipo de cambio (1 USD = Bs.)** (solo visual; los precios siempre se administran en USD). Colores: 4 para modo claro y 4 para modo oscuro (header, fondo, tarjetas, acento), con **Restablecer predeterminados** por modo. Tema por defecto: según el dispositivo / claro / oscuro. Los cambios se previsualizan al instante. |
 | RF-20 | **Copiar link del catálogo** | Botón que copia la URL pública y muestra "Link copiado". |

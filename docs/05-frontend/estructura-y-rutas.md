@@ -1,6 +1,6 @@
 # Frontend — estructura y rutas
 
-> Última actualización: 2026-12-15
+> Última actualización: 2026-12-26
 >
 > Estructura de carpetas, rutas y estrategia de renderizado confirmadas ([DEC-019](../06-decisiones/DEC-019-diseno-tecnico-base.md)).
 
@@ -29,14 +29,21 @@ frontend/
 ├─ next.config.ts              rewrites /backend/*, encabezados, loader de imágenes
 ├─ package.json                scripts: dev, build, lint, contratos, test, test:e2e
 ├─ src/
+│  ├─ proxy.ts                 protección de /panel/* (cookie manzana_sesion)
 │  ├─ app/
-│  │  ├─ layout.tsx            <html data-tema>, fuente, script anti-parpadeo
+│  │  ├─ layout.tsx            <html data-tema>, fuente Inter, script anti-parpadeo
 │  │  ├─ (publico)/
 │  │  │  ├─ layout.tsx         Encabezado + BarraInferior
-│  │  │  ├─ page.tsx           Inicio
-│  │  │  ├─ buscar/page.tsx
-│  │  │  ├─ tienda/page.tsx
-│  │  │  └─ equipo/[id]/page.tsx   + generateMetadata (Open Graph)
+│  │  │  ├─ loading.tsx        esqueletos de inicio
+│  │  │  ├─ page.tsx           Inicio (+ generateMetadata Open Graph)
+│  │  │  ├─ buscar/
+│  │  │  │  ├─ page.tsx        Buscar y filtros
+│  │  │  │  └─ loading.tsx
+│  │  │  ├─ tienda/page.tsx    Datos de la tienda
+│  │  │  └─ equipo/[slug]/
+│  │  │     ├─ page.tsx        Detalle del equipo (+ generateMetadata Open Graph)
+│  │  │     ├─ not-found.tsx   Equipo vendido o inexistente
+│  │  │     └─ loading.tsx
 │  │  └─ panel/
 │  │     ├─ layout.tsx         Encabezado del panel + chips
 │  │     ├─ iniciar-sesion/page.tsx
@@ -46,16 +53,21 @@ frontend/
 │  │     ├─ mi-tienda/page.tsx
 │  │     └─ cuenta/page.tsx
 │  ├─ componentes/
-│  │  ├─ catalogo/             TarjetaEquipo, PildoraPrecio, GrillaEquipos, FiltroChips, Galeria
+│  │  ├─ catalogo/             TarjetaEquipo, PildoraPrecio, GrillaEquipos, FiltroChips, Galeria, CatalogoInicio, VistaBuscar
 │  │  ├─ panel/                FilaEquipo, FormularioEquipo, ZonaFotos, SelectorColor
-│  │  ├─ navegacion/           Encabezado, BarraInferior, PestanasEncabezado
-│  │  └─ ui/                   Boton, Chip, Etiqueta, Modal, CampoFormulario, Aviso
+│  │  ├─ navegacion/           Encabezado, BarraInferior, PestanasEncabezado, BotonTema, navegacionPublica
+│  │  └─ ui/                   Boton, Chip, Etiqueta, Panel, Modal, CampoFormulario, Aviso, Esqueleto
 │  ├─ lib/
-│  │  ├─ api/                  cliente HTTP tipado (usa contratos/api.d.ts)
-│  │  ├─ cloudinary.ts         URLs y loader
-│  │  ├─ whatsapp.ts           armado del link wa.me
-│  │  ├─ colores.ts            contraste automático y colores derivados
-│  │  └─ formato.ts            precio (USD o conversión visual a Bs.), capacidad (1024 → "1 TB")
+│  │  ├─ api/                  cliente HTTP tipado (cliente, errores, publico, panel)
+│  │  ├─ catalogo.ts           generaciones, rangos de precio, búsqueda y filtros URL
+│  │  ├─ cloudinary.ts         URLs f_auto,q_auto y tamaños fijos
+│  │  ├─ cloudinaryLoader.ts   loader personalizado para next/image
+│  │  ├─ cn.ts                 combinador de clases CSS
+│  │  ├─ colores.ts            contraste automático WCAG y colores derivados (P-12)
+│  │  ├─ formato.ts            precio (USD o conversión visual a Bs.), capacidad (1024 → "1 TB")
+│  │  ├─ sitio.ts              URL absoluta del sitio para Open Graph y WhatsApp
+│  │  ├─ tema.ts               script inline anti-parpadeo y preferencia local
+│  │  └─ whatsapp.ts           armado del link wa.me
 │  ├─ contratos/
 │  │  └─ api.d.ts              GENERADO — no editar
 │  └─ estilos/
@@ -70,7 +82,7 @@ frontend/
 - **Páginas públicas**: Server Components que llaman a la API desde el servidor (`API_URL`). Caché con revalidación corta (60 s), para que un cambio del vendedor se vea casi al instante sin saturar la API.
 - **Filtros y búsqueda**: en el cliente, sobre la lista ya cargada (el catálogo es pequeño). Estado reflejado en la URL (`?q=&modelo=&capacidad=&condicion=&precioMin=&precioMax=&bateriaMin=`) para poder compartir búsquedas.
 - **Panel**: Client Components que llaman a `/backend/api/panel/*` con la cookie de sesión.
-- **Open Graph**: `generateMetadata` en `/equipo/[id]` y en `/` con título, precio y portada ([RNF-09](../01-producto/requisitos-no-funcionales.md)).
+- **Open Graph**: `generateMetadata` en `/equipo/[slug]` y en `/` con título, precio y portada ([RNF-09](../01-producto/requisitos-no-funcionales.md)).
 
 ## 4. Tema y colores
 
